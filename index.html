@@ -462,7 +462,7 @@
   <footer class="h-20"></footer>
 
   <script>
-    // ======= Supabase 初始化（已修正命名避免衝突） =======
+    // ======= Supabase 初始化 =======
     const SUPABASE_URL = 'https://lxomytbdkwzkjagpioqb.supabase.co';
     const SUPABASE_ANON_KEY = 'sb_publishable_wlRkHdN-0dmDVcNqJ4IlSA_GehtuRjQ';
     const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
@@ -470,17 +470,23 @@
     let currentUser = null;
 
     async function loginWithGoogle() {
-      await supabaseClient.auth.signInWithOAuth({
-        provider: 'google',
-        options: { redirectTo: window.location.origin }
-      });
+      try {
+        await supabaseClient.auth.signInWithOAuth({
+          provider: 'google',
+          options: { redirectTo: window.location.origin }
+        });
+      } catch (err) {
+        console.error('Login error:', err);
+      }
     }
 
     async function logout() {
-      await supabaseClient.auth.signOut();
+      try {
+        await supabaseClient.auth.signOut();
+      } catch (e) {}
       currentUser = null;
       localStorage.removeItem('travelAppStore_v2');
-      window.location.reload();
+      window.location.href = window.location.origin;
     }
 
     function toggleUserDropdown() {
@@ -512,19 +518,23 @@
 
     let appData = store.trips[store.activeTripId].data;
 
-    // 儲存邏輯：本地 + 雲端同步
     async function saveStore() {
-      localStorage.setItem('travelAppStore_v2', JSON.stringify(store));
-      if (currentUser) {
-        await supabaseClient.from('user_stores').upsert({
-          user_id: currentUser.id,
-          store_data: store,
-          updated_at: new Date().toISOString()
-        });
+      try {
+        localStorage.setItem('travelAppStore_v2', JSON.stringify(store));
+        if (currentUser) {
+          await supabaseClient.from('user_stores').upsert({
+            user_id: currentUser.id,
+            store_data: store,
+            updated_at: new Date().toISOString()
+          });
+        }
+      } catch (err) {
+        console.error('Failed to save store:', err);
       }
     }
 
     window.onload = async () => {
+      // 點擊空白處收合選單
       document.addEventListener('click', (e) => {
         const menu = document.getElementById('userMenu');
         const dropdown = document.getElementById('userDropdown');
@@ -533,11 +543,31 @@
         }
       });
 
-      const { data: { session } } = await supabaseClient.auth.getSession();
-      await handleAuth(session?.user || null);
+      // 初始化讀取本地資料，確保 UI 永遠可用
+      const local = localStorage.getItem('travelAppStore_v2');
+      if (local) {
+        try { store = JSON.parse(local); } catch(e){}
+      }
+      initAppUI();
+
+      // 清理網址上的 OAuth Token Hash 保持簡潔
+      if (window.location.hash && window.location.hash.includes('access_token')) {
+        window.history.replaceState(null, null, window.location.pathname);
+      }
+
+      try {
+        const { data: { session } } = await supabaseClient.auth.getSession();
+        if (session?.user) {
+          await handleAuth(session.user);
+        }
+      } catch (e) {
+        console.error('Auth session error:', e);
+      }
 
       supabaseClient.auth.onAuthStateChange(async (_event, session) => {
-        await handleAuth(session?.user || null);
+        if (session?.user) {
+          await handleAuth(session.user);
+        }
       });
 
       window.addEventListener('resize', updateTimelineArrows);
@@ -562,25 +592,24 @@
           userAvatar.innerText = initial;
         }
 
-        const { data } = await supabaseClient
-          .from('user_stores')
-          .select('store_data')
-          .eq('user_id', user.id)
-          .single();
+        try {
+          const { data, error } = await supabaseClient
+            .from('user_stores')
+            .select('store_data')
+            .eq('user_id', user.id)
+            .maybeSingle();
 
-        if (data && data.store_data && data.store_data.trips) {
-          store = data.store_data;
-        } else {
-          await saveStore();
+          if (data && data.store_data && data.store_data.trips) {
+            store = data.store_data;
+          } else {
+            await saveStore();
+          }
+        } catch (err) {
+          console.error('Fetch cloud data error:', err);
         }
       } else {
         if (loginBtn) loginBtn.classList.remove('hidden');
         if (userMenu) userMenu.classList.add('hidden');
-        
-        const local = localStorage.getItem('travelAppStore_v2');
-        if (local) {
-          try { store = JSON.parse(local); } catch(e){}
-        }
       }
 
       initAppUI();
