@@ -462,22 +462,22 @@
   <footer class="h-20"></footer>
 
   <script>
-    // ======= Supabase 初始化（已填入你的專屬金鑰） =======
+    // ======= Supabase 初始化（已修正命名避免衝突） =======
     const SUPABASE_URL = 'https://lxomytbdkwzkjagpioqb.supabase.co';
     const SUPABASE_ANON_KEY = 'sb_publishable_wlRkHdN-0dmDVcNqJ4IlSA_GehtuRjQ';
-    const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
     let currentUser = null;
 
     async function loginWithGoogle() {
-      await supabase.auth.signInWithOAuth({
+      await supabaseClient.auth.signInWithOAuth({
         provider: 'google',
         options: { redirectTo: window.location.origin }
       });
     }
 
     async function logout() {
-      await supabase.auth.signOut();
+      await supabaseClient.auth.signOut();
       currentUser = null;
       localStorage.removeItem('travelAppStore_v2');
       window.location.reload();
@@ -516,7 +516,7 @@
     async function saveStore() {
       localStorage.setItem('travelAppStore_v2', JSON.stringify(store));
       if (currentUser) {
-        await supabase.from('user_stores').upsert({
+        await supabaseClient.from('user_stores').upsert({
           user_id: currentUser.id,
           store_data: store,
           updated_at: new Date().toISOString()
@@ -533,10 +533,10 @@
         }
       });
 
-      const { data: { session } } = await supabase.auth.getSession();
+      const { data: { session } } = await supabaseClient.auth.getSession();
       await handleAuth(session?.user || null);
 
-      supabase.auth.onAuthStateChange(async (_event, session) => {
+      supabaseClient.auth.onAuthStateChange(async (_event, session) => {
         await handleAuth(session?.user || null);
       });
 
@@ -562,7 +562,7 @@
           userAvatar.innerText = initial;
         }
 
-        const { data } = await supabase
+        const { data } = await supabaseClient
           .from('user_stores')
           .select('store_data')
           .eq('user_id', user.id)
@@ -977,7 +977,7 @@
             if (match) {
               const dayNum = parseInt(match[1]);
               const sDate = new Date(start);
-              curDate = new Date(sDate);
+              const curDate = new Date(sDate);
               curDate.setDate(sDate.getDate() + (dayNum - 1));
               const weekdays = ['日', '一', '二', '三', '四', '五', '六'];
               detailedLabel = `Day ${dayNum} - ${curDate.getMonth() + 1}/${curDate.getDate()} (${weekdays[curDate.getDay()]})`;
