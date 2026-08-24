@@ -1,0 +1,1619 @@
+<!DOCTYPE html>
+<html lang="zh-TW" class="overflow-x-hidden">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>TABI NOTE｜旅行計劃手帳</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Libre+Barcode+128&family=Noto+Serif+TC:wght@300;400;500;600&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            paper: { DEFAULT: '#F6F5F0', light: '#FCFCFB', dark: '#DFDDD6' },
+            ink: { light: '#9E978E', DEFAULT: '#524E47', dark: '#33302A' },
+            accent: { DEFAULT: '#A39987', red: '#BE5E5A' }
+          },
+          fontFamily: {
+            serif: ['Noto Serif TC', 'serif'],
+            sans: ['Jost', 'sans-serif'],
+            barcode: ['"Libre Barcode 128"', 'monospace']
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    html, body { overflow-x: hidden; width: 100%; max-width: 100vw; }
+    body { background-color: #F6F5F0; color: #524E47; font-family: 'Jost', 'Noto Serif TC', serif; letter-spacing: 0.05em; }
+    ::-webkit-scrollbar { width: 4px; height: 4px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #DFDDD6; }
+    .hide-scrollbar::-webkit-scrollbar { display: none; }
+    .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    .tab-btn { position: relative; color: #9E978E; transition: all 0.4s ease; font-weight: 300; padding: 0.5rem 1rem; letter-spacing: 0.1em; }
+    @media (min-width: 768px) { .tab-btn { padding: 0.75rem 1.5rem; } }
+    .tab-btn:hover { color: #33302A; }
+    .tab-btn.active { color: #33302A; font-weight: 500; }
+    .tab-btn.active::after { content: ''; position: absolute; bottom: -1px; left: 10%; right: 10%; height: 1px; background: #33302A; }
+
+    .input-zen { background-color: transparent; border: none; border-bottom: 1px solid #DFDDD6; padding: 0.5rem 0.25rem; transition: all 0.3s ease; color: #33302A; font-family: inherit; }
+    .input-zen:focus { outline: none; border-bottom: 1px solid #524E47; }
+    .input-zen::placeholder { color: #BDB8AD; font-weight: 300; }
+
+    .btn-zen { background: transparent; border: 1px solid #A39987; color: #524E47; padding: 0.5rem 1.5rem; transition: all 0.3s ease; font-weight: 400; letter-spacing: 0.1em; }
+    .btn-zen:hover { background: #A39987; color: #FCFCFB; }
+    
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+    .fade-in { animation: fadeIn 0.5s ease forwards; }
+
+    .time-input-zen:invalid, .time-input-zen:invalid::-webkit-datetime-edit { color: transparent; }
+    input[type="date"]::-webkit-calendar-picker-indicator, input[type="time"]::-webkit-calendar-picker-indicator { opacity: 0; cursor: pointer; }
+    @media (hover: hover) and (pointer: fine) {
+      input[type="date"], input[type="time"] { position: relative; }
+      input[type="date"]::-webkit-calendar-picker-indicator, input[type="time"]::-webkit-calendar-picker-indicator { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+    }
+
+    #itiFormWrapper, #accFormWrapper, #ticketFormWrapper { 
+      transition: max-height 0.35s ease-in-out, opacity 0.3s ease-in-out, margin-bottom 0.35s ease-in-out; 
+    }
+
+    @media print {
+      @page { size: A4 portrait; margin: 12mm 12mm !important; }
+      *, *::before, *::after { box-sizing: border-box !important; }
+      html, body { height: auto !important; min-height: auto !important; overflow: visible !important; background-color: #FCFCFB !important; color: #33302A !important; font-size: 13px !important; line-height: 1.5 !important; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+      main { max-width: 100% !important; padding: 0 !important; margin: 0 !important; }
+      
+      nav, .btn-zen, .btn-text, #tripManagerBar, #daySelect, #scrollLeftBtn, #scrollRightBtn, #itiFormToggle, #itiFormWrapper, #accFormToggle, #accFormWrapper, #ticketFormToggle, #ticketFormWrapper, .print-hidden, #shopping > .grid, #shopping > .text-right, #shoppingTabs, #budget > .grid, #budget > .text-right, #itiCancelBtn, #accCancelBtn, #ticketCancelBtn, #shopCancelBtn, #bgCancelBtn, #itiSubmitBtn, #accSubmitBtn, #ticketSubmitBtn, #shopSubmitBtn, #bgSubmitBtn { display: none !important; }
+
+      input, select, textarea { border: none !important; outline: none !important; background: transparent !important; appearance: none !important; -webkit-appearance: none !important; color: #33302A !important; pointer-events: none !important; padding: 0 !important; box-shadow: none !important; }
+      
+      #destInput { font-family: 'Noto Serif TC', serif !important; font-weight: 600 !important; text-align: right !important; font-size: 2.2rem !important; color: #33302A !important; }
+      #startDate, #endDate { font-family: 'Jost', sans-serif !important; font-size: 1rem !important; color: #524E47 !important; text-align: right !important; width: auto !important; display: inline-block !important; }
+
+      #timelineWrapper { display: block !important; page-break-after: always !important; break-after: page !important; border: none !important; margin: 1rem 0 !important; padding: 0 !important; }
+      #timelineContainer { overflow: visible !important; border: none !important; }
+      #timelineContent { display: grid !important; grid-template-columns: repeat(2, 1fr) !important; grid-gap: 1.2rem !important; width: 100% !important; padding: 0 !important; }
+      #timelineContent > div { width: 100% !important; border: 1px solid #DFDDD6 !important; background-color: #FCFCFB !important; padding: 1rem !important; border-radius: 4px !important; text-align: left !important; page-break-inside: avoid !important; break-inside: avoid !important; }
+
+      .break-inside-avoid { page-break-inside: avoid !important; break-inside: avoid !important; }
+      #itiList h3.font-serif.text-xl { page-break-before: always !important; break-before: page !important; font-size: 1.5rem !important; color: #33302A !important; border-bottom: 1px solid #33302A !important; padding-bottom: 0.4rem !important; margin-top: 1.5rem !important; margin-bottom: 1rem !important; letter-spacing: 0.12em !important; }
+      #itiList h3.font-serif.text-xl:first-of-type { page-break-before: avoid !important; break-before: avoid !important; margin-top: 0 !important; }
+
+      .icon-node-bg { background-color: transparent !important; }
+
+      .ticket-card-pdf {
+        display: flex !important;
+        flex-direction: row !important;
+        background-color: #FCFCFB !important;
+        border: 1px solid #EBE8E1 !important;
+        box-shadow: none !important;
+      }
+      .ticket-stub-pdf {
+        display: flex !important;
+        flex-direction: column !important;
+        justify-content: space-between !important;
+        width: 130px !important;
+        flex-shrink: 0 !important;
+        border-right: 1px dashed #EBE8E1 !important;
+        border-bottom: none !important;
+        background-color: #F9F8F5 !important;
+      }
+
+      #accList > div, #ticketsList > div { background: transparent !important; border: none !important; border-bottom: 1px solid #DFDDD6 !important; box-shadow: none !important; padding: 1.2rem 0 !important; margin-bottom: 0 !important; page-break-inside: avoid !important; break-inside: avoid !important; }
+      #shoppingList > div, #budgetList > div { border-bottom: 1px dashed #DFDDD6 !important; padding: 0.8rem 0 !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen pb-20 overflow-x-hidden">
+
+  <!-- 旅程檔案管理列 ＋ Google 登入選單 -->
+  <div id="tripManagerBar" class="print-hidden max-w-5xl mx-auto px-5 md:px-6 pt-5 pb-2">
+    <div class="flex flex-wrap items-center justify-between border-b border-paper-dark/60 pb-3 gap-3">
+      
+      <!-- 左側：手帳切換 -->
+      <div class="flex items-center gap-2 flex-grow sm:flex-grow-0">
+        <i class="fa-solid fa-book-bookmark text-xs text-ink-light"></i>
+        <span class="text-xs font-serif text-ink-light tracking-widest">手帳檔：</span>
+        <select id="tripSelector" onchange="switchTrip(this.value)" class="bg-transparent text-xs font-serif text-ink-dark border border-paper-dark px-2.5 py-1 outline-none cursor-pointer rounded-sm hover:border-ink-light transition-all min-w-[150px] max-w-[240px] truncate"></select>
+      </div>
+
+      <!-- 中間：操作按鈕 -->
+      <div class="flex items-center gap-2 text-xs font-serif text-ink-light">
+        <button onclick="createNewTripDirect()" class="hover:text-ink-dark transition px-2.5 py-1 border border-paper-dark hover:border-ink rounded-sm flex items-center gap-1.5"><i class="fa-solid fa-plus text-[10px]"></i> 新建旅程</button>
+        <button onclick="cloneCurrentTripDirect()" class="hover:text-ink-dark transition px-2.5 py-1 border border-paper-dark hover:border-ink rounded-sm flex items-center gap-1.5"><i class="fa-regular fa-copy text-[10px]"></i> 複製</button>
+        <button onclick="openDeleteModal()" class="hover:text-accent-red transition px-2.5 py-1 border border-paper-dark hover:border-accent-red rounded-sm flex items-center gap-1.5"><i class="fa-regular fa-trash-can text-[10px]"></i> 刪除</button>
+      </div>
+
+      <!-- 右側：Google 登入狀態與頭像選單 -->
+      <div class="relative ml-auto">
+        <button id="loginBtn" onclick="loginWithGoogle()" class="text-xs font-serif text-ink-light hover:text-ink-dark border border-paper-dark px-3 py-1 rounded-sm flex items-center gap-1.5 transition">
+          <i class="fa-brands fa-google text-xs"></i> 登入同步
+        </button>
+        
+        <div id="userMenu" class="hidden items-center gap-2">
+          <button onclick="toggleUserDropdown()" id="userAvatar" class="w-7 h-7 rounded-full bg-ink-dark text-paper text-xs font-sans font-medium flex items-center justify-center cursor-pointer shadow-sm">
+            U
+          </button>
+          <div id="userDropdown" class="hidden absolute right-0 top-9 bg-white border border-paper-dark shadow-md p-3 rounded-sm min-w-[200px] z-50">
+            <p class="text-[11px] font-sans text-ink-light mb-2 truncate" id="userEmailText"></p>
+            <button onclick="logout()" class="w-full text-center text-xs font-serif text-ink hover:text-accent-red border border-paper-dark py-1 rounded-sm transition">
+              登出
+            </button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <header class="max-w-5xl mx-auto px-5 md:px-6 pt-6 md:pt-10 pb-2">
+    <div class="flex flex-row justify-between items-start md:items-end border-b border-paper-dark pb-4 md:pb-6 gap-2">
+      <div class="flex flex-col flex-shrink-0 items-start md:items-center pt-1 md:pt-0">
+        <h1 class="text-xl md:text-3xl font-serif text-ink-light md:text-ink-dark tracking-widest md:tracking-[0.12em] leading-none">旅<span class="mx-1 md:mx-3 font-sans font-light">‧</span><span class="font-sans font-light">TABI</span></h1>
+        <p class="hidden md:block text-ink-light text-xs md:text-[11px] tracking-widest md:tracking-[0.45em] uppercase mt-2.5 font-sans font-light">Travel Planner</p>
+        <button onclick="window.print()" class="print-hidden md:hidden text-left text-xs text-ink-light hover:text-ink-dark tracking-widest mt-4 transition duration-300"><i class="fa-solid fa-print mr-1"></i> 匯出 PDF</button>
+      </div>
+      <div class="flex flex-col items-end w-full">
+        <input type="text" id="destInput" placeholder="前往何處？" class="bg-transparent text-2xl md:text-3xl font-serif text-ink-dark outline-none w-full text-right placeholder:text-ink-light/50 pb-1 md:pb-2" oninput="handleDestInput(this.value)">
+        <div class="flex items-center justify-end text-xs md:text-sm text-ink-light mt-1">
+          <input type="date" id="startDate" class="bg-transparent outline-none text-ink-dark cursor-pointer text-center min-w-[110px] md:min-w-[130px] border-b border-ink-light/40 pb-1 hover:border-ink-dark focus:border-ink-dark transition-all" onchange="saveData()">
+          <span class="font-light opacity-50 px-2 pb-1">一</span>
+          <input type="date" id="endDate" class="bg-transparent outline-none text-ink-dark cursor-pointer text-center min-w-[110px] md:min-w-[130px] border-b border-ink-light/40 pb-1 hover:border-ink-dark focus:border-ink-dark transition-all" onchange="saveData()">
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <nav class="max-w-5xl mx-auto px-4 md:px-6 mb-8 md:mb-12 overflow-x-auto whitespace-nowrap hide-scrollbar">
+    <div class="flex justify-start md:justify-center items-center border-b border-transparent gap-0">
+      <button class="tab-btn active font-serif" onclick="switchTab('itinerary', this)">行程</button>
+      <button class="tab-btn font-serif" onclick="switchTab('accommodation', this)">飯店</button>
+      <button class="tab-btn font-serif" onclick="switchTab('tickets', this)">票務</button>
+      <button class="tab-btn font-serif" onclick="switchTab('shopping', this)">採買</button>
+      <button class="tab-btn font-serif" onclick="switchTab('budget', this)">記帳</button>
+      
+      <button onclick="window.print()" class="print-hidden hidden md:flex items-center text-xs md:text-sm text-ink-light hover:text-ink-dark tracking-widest ml-4 pl-4 border-l border-paper-dark transition duration-300 font-sans font-light h-5">
+        <i class="fa-solid fa-print mr-1.5"></i> 匯出 PDF
+      </button>
+    </div>
+  </nav>
+
+  <main class="max-w-3xl mx-auto px-4 sm:px-6 overflow-hidden">
+
+    <section id="itinerary" class="tab-content block fade-in">
+      <div class="flex justify-between items-center mb-4 md:mb-6">
+        <h2 class="text-2xl font-serif text-ink-dark tracking-wider">日程安排</h2>
+        <select id="daySelect" class="bg-transparent border border-paper-dark text-ink px-4 py-1 outline-none cursor-pointer text-sm tracking-widest uppercase max-w-[180px] md:max-w-none"></select>
+      </div>
+
+      <div id="timelineWrapper" class="print-hidden mb-8 relative group w-full overflow-hidden">
+        <button id="scrollLeftBtn" onclick="scrollTimeline(-200)" class="absolute left-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-[#FCFCFB]/90 border border-[#DFDDD6] text-[#524E47] shadow-[0_2px_8px_rgba(0,0,0,0.05)] flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity z-20 hover:bg-[#F6F5F0]"><i class="fa-solid fa-chevron-left text-xs"></i></button>
+        <button id="scrollRightBtn" onclick="scrollTimeline(200)" class="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-[#FCFCFB]/90 border border-[#DFDDD6] text-[#524E47] shadow-[0_2px_8px_rgba(0,0,0,0.05)] flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity z-20 hover:bg-[#F6F5F0]"><i class="fa-solid fa-chevron-right text-xs"></i></button>
+        <div id="timelineContainer" class="overflow-x-auto hide-scrollbar py-4 border-none scroll-smooth w-full">
+          <div id="timelineContent" class="flex gap-4 md:gap-6 min-w-max px-2"></div>
+        </div>
+      </div>
+      
+      <div class="mb-4 text-left print-hidden">
+        <button id="itiFormToggle" onclick="toggleItiForm()" class="text-sm font-serif text-ink-light hover:text-ink-dark transition duration-300 flex items-center gap-1.5 py-1">
+          <i id="itiFormIcon" class="fa-solid fa-plus text-xs"></i><span id="itiFormText">規劃新行程</span>
+        </button>
+      </div>
+
+      <div id="itiFormWrapper" class="bg-white border border-paper-dark p-5 md:p-6 shadow-[0_2px_10px_rgba(0,0,0,0.02)] mb-10 overflow-hidden">
+        <div class="flex flex-wrap md:flex-nowrap gap-4 mb-5">
+          <select id="itiDay" class="input-zen font-serif text-sm w-20 flex-shrink-0"><option value="Day 1">Day 1</option></select>
+          <select id="itiType" class="input-zen font-serif text-sm w-24 flex-shrink-0">
+            <option value="景點">景點</option>
+            <option value="交通">交通</option>
+            <option value="美食">美食</option>
+            <option value="購物">購物</option>
+            <option value="活動">活動</option>
+          </select>
+          <div class="relative flex items-center flex-1 border-b border-[#DFDDD6] pb-1 transition-all hover:border-ink-dark focus-within:border-ink-dark">
+            <i class="fa-regular fa-clock text-ink-light text-xs mr-2 opacity-70 z-10"></i>
+            <input type="time" id="itiTime" required onclick="try{this.showPicker()}catch(e){}" class="peer time-input-zen bg-transparent outline-none w-full text-sm font-sans text-ink cursor-pointer relative z-10">
+            <span class="absolute left-6 text-[#BDB8AD] font-serif pointer-events-none peer-valid:hidden text-sm z-0">時間</span>
+          </div>
+          <div class="flex items-center flex-1 border-b border-[#DFDDD6] pb-1 transition-all hover:border-ink-dark focus-within:border-ink-dark">
+            <i class="fa-solid fa-coins text-ink-light text-xs mr-2 opacity-70"></i>
+            <input type="text" id="itiCost" placeholder="費用" class="bg-transparent outline-none w-full font-sans text-sm placeholder:text-[#BDB8AD] placeholder:font-serif">
+          </div>
+        </div>
+        <input type="text" id="itiTitle" placeholder="標題 (如: 鎌倉 / 人形町→表參道)" class="input-zen w-full font-serif mb-5 text-base">
+        <input type="text" id="itiAddr" placeholder="地址或路線" class="input-zen w-full font-serif text-sm mb-5">
+        <textarea id="itiDesc" placeholder="Note..." class="input-zen w-full text-sm font-serif mb-4 leading-relaxed" rows="3"></textarea>
+        <div class="text-right flex justify-end items-center gap-4">
+          <span id="itiCancelBtn" onclick="cancelEdit()" class="cursor-pointer text-sm text-ink-light hover:text-ink-dark hidden transition tracking-widest">取消</span>
+          <button id="itiSubmitBtn" onclick="addItinerary()" class="btn-zen whitespace-nowrap text-sm">加入行程</button>
+        </div>
+      </div>
+
+      <div class="px-0 md:px-6 py-2 md:py-4">
+        <div id="itiList" class="relative"></div>
+      </div>
+    </section>
+
+    <section id="accommodation" class="tab-content hidden fade-in">
+      <h2 class="text-2xl font-serif text-ink-dark tracking-wider mb-8 border-b border-paper-dark pb-4">訂房資訊</h2>
+      
+      <div class="mb-4 text-left print-hidden">
+        <button id="accFormToggle" onclick="toggleAccForm()" class="text-sm font-serif text-ink-light hover:text-ink-dark transition duration-300 flex items-center gap-1.5 py-1">
+          <i id="accFormIcon" class="fa-solid fa-plus text-xs"></i><span id="accFormText">登記新訂房</span>
+        </button>
+      </div>
+
+      <div id="accFormWrapper" class="bg-white border border-paper-dark p-5 md:p-6 shadow-[0_2px_10px_rgba(0,0,0,0.02)] mb-10 overflow-hidden">
+        <input type="text" id="accName" placeholder="飯店名稱" class="input-zen w-full font-serif text-xl mb-4 text-ink-dark">
+        <div class="flex flex-wrap md:flex-nowrap gap-4 mb-6">
+          <div class="flex items-center flex-[2] border-b border-[#DFDDD6] pb-1 transition-all hover:border-ink-dark focus-within:border-ink-dark">
+            <i class="fa-solid fa-location-dot text-ink-light text-xs mr-3 opacity-70"></i>
+            <input type="text" id="accAddr" placeholder="地址或交通指引" class="bg-transparent outline-none w-full font-serif text-sm">
+          </div>
+          <div class="flex items-center flex-1 border-b border-[#DFDDD6] pb-1 transition-all hover:border-ink-dark focus-within:border-ink-dark">
+            <i class="fa-solid fa-bookmark text-ink-light text-xs mr-3 opacity-70"></i>
+            <input type="text" id="accCode" placeholder="🔖 自訂標記 / 備註" class="bg-transparent outline-none w-full font-sans text-sm">
+          </div>
+        </div>
+
+        <div class="bg-[#F6F5F0]/50 p-4 md:p-5 mb-6 border border-paper-dark flex flex-col md:flex-row gap-4 md:gap-6 rounded-sm">
+          <div class="flex flex-1 items-center gap-3 border-b md:border-b-0 md:border-r border-paper-dark pb-4 md:pb-0 md:pr-4">
+            <span class="text-xs text-ink-light tracking-widest w-6 font-serif">IN</span>
+            <div class="relative flex items-center flex-[3]">
+              <i class="fa-regular fa-calendar text-ink-light text-xs absolute left-0 z-0"></i>
+              <input type="date" id="accIn" class="bg-transparent outline-none text-sm font-sans cursor-pointer text-ink w-full pl-5 relative z-10 min-w-[110px]">
+            </div>
+            <div class="relative flex items-center flex-[2]">
+              <i class="fa-regular fa-clock text-ink-light text-xs absolute left-0 z-0"></i>
+              <input type="time" id="accInTime" required onclick="try{this.showPicker()}catch(e){}" class="peer time-input-zen bg-transparent outline-none text-sm font-sans cursor-pointer text-ink w-full pl-5 relative z-10 min-w-[95px]">
+              <span class="absolute left-5 text-[#BDB8AD] font-serif pointer-events-none peer-valid:hidden text-sm z-0"> Check-in</span>
+            </div>
+          </div>
+          <div class="flex flex-1 items-center gap-3">
+            <span class="text-xs text-ink-light tracking-widest w-8 font-serif">OUT</span>
+            <div class="relative flex items-center flex-[3]">
+              <i class="fa-regular fa-calendar text-ink-light text-xs absolute left-0 z-0"></i>
+              <input type="date" id="accOut" class="bg-transparent outline-none text-sm font-sans cursor-pointer text-ink w-full pl-5 relative z-10 min-w-[110px]">
+            </div>
+            <div class="relative flex items-center flex-[2]">
+              <i class="fa-regular fa-clock text-ink-light text-xs absolute left-0 z-0"></i>
+              <input type="time" id="accOutTime" required onclick="try{this.showPicker()}catch(e){}" class="peer time-input-zen bg-transparent outline-none text-sm font-sans cursor-pointer text-ink w-full pl-5 relative z-10 min-w-[95px]">
+              <span class="absolute left-5 text-[#BDB8AD] font-serif pointer-events-none peer-valid:hidden text-sm z-0"> Check-out</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex items-center border-b border-[#DFDDD6] pb-1 mb-6 transition-all hover:border-ink-dark focus-within:border-ink-dark md:w-1/2">
+          <i class="fa-regular fa-clock text-accent-red text-xs mr-3 opacity-80"></i>
+          <input type="time" id="accEstInTime" required onclick="try{this.showPicker()}catch(e){}" class="peer time-input-zen bg-transparent outline-none text-sm font-sans text-ink cursor-pointer w-full">
+          <span class="absolute left-6 text-[#BDB8AD] font-serif pointer-events-none peer-valid:hidden text-sm">預計入住時間 (決定日程排序)</span>
+        </div>
+
+        <div class="flex flex-wrap md:flex-nowrap gap-6 mb-5">
+           <div class="flex items-center flex-1 border-b border-[#DFDDD6] pb-1 transition-all hover:border-ink-dark focus-within:border-ink-dark">
+              <i class="fa-solid fa-coins text-ink-light text-xs mr-3 opacity-70"></i>
+              <input type="text" id="accPrice" placeholder="金額 (如: ¥12,000 現場付)" class="bg-transparent outline-none w-full font-sans text-sm">
+           </div>
+           <div class="flex items-center flex-1 border-b border-[#DFDDD6] pb-1 transition-all hover:border-ink-dark focus-within:border-ink-dark">
+              <i class="fa-regular fa-credit-card text-ink-light text-xs mr-3 opacity-70"></i>
+              <input type="date" id="accPayDate" class="bg-transparent outline-none w-full font-sans text-sm text-ink-light">
+           </div>
+        </div>
+        <textarea id="accDesc" placeholder="備註 (如: 含早餐...)" class="input-zen w-full text-sm font-serif mb-4 leading-relaxed whitespace-pre-wrap" rows="2"></textarea>
+        <div class="text-right flex justify-end items-center gap-4 mt-2">
+          <span id="accCancelBtn" onclick="cancelAccEdit()" class="cursor-pointer text-sm text-ink-light hover:text-ink-dark hidden transition tracking-widest">取消</span>
+          <button id="accSubmitBtn" onclick="addAcc()" class="btn-zen whitespace-nowrap text-sm">儲存飯店</button>
+        </div>
+      </div>
+      <div id="accList" class="space-y-8"></div>
+    </section>
+
+    <section id="tickets" class="tab-content hidden fade-in">
+      <h2 class="text-2xl font-serif text-ink-dark tracking-wider mb-8 border-b border-paper-dark pb-4">票務與憑證預訂</h2>
+      
+      <div class="mb-4 text-left print-hidden">
+        <button id="ticketFormToggle" onclick="toggleTicketForm()" class="text-sm font-serif text-ink-light hover:text-ink-dark transition duration-300 flex items-center gap-1.5 py-1">
+          <i id="ticketFormIcon" class="fa-solid fa-plus text-xs"></i><span id="ticketFormText">登記新票券</span>
+        </button>
+      </div>
+
+      <div id="ticketFormWrapper" class="bg-white border border-paper-dark p-5 md:p-6 shadow-[0_2px_10px_rgba(0,0,0,0.02)] mb-10 overflow-hidden">
+        
+        <div class="mb-5">
+          <select id="ticketType" class="input-zen font-serif text-sm w-36 flex-shrink-0">
+            <option value="✈️ 航班">✈️ 航班</option>
+            <option value="🚆 鐵道">🚆 鐵道</option>
+            <option value="🚌 巴士">🚌 巴士</option>
+            <option value="⛴️ 船班">⛴️ 船班</option>
+            <option value="🎟️ 活動/門票">🎟️ 活動/門票</option>
+          </select>
+        </div>
+
+        <div class="bg-[#F6F5F0]/50 p-4 md:p-5 mb-6 border border-paper-dark flex flex-col md:flex-row gap-4 md:gap-6 rounded-sm">
+          <div class="flex flex-1 items-center gap-3 border-b md:border-b-0 md:border-r border-paper-dark pb-4 md:pb-0 md:pr-4">
+            <span class="text-xs text-ink-light tracking-widest w-8 font-serif">出發/開始</span>
+            <div class="relative flex items-center flex-[3]">
+              <i class="fa-regular fa-calendar text-ink-light text-xs absolute left-0 z-0"></i>
+              <input type="date" id="ticketDate" class="bg-transparent outline-none text-sm font-sans cursor-pointer text-ink w-full pl-5 relative z-10 min-w-[110px]">
+            </div>
+            <div class="relative flex items-center flex-[2]">
+              <i class="fa-regular fa-clock text-ink-light text-xs absolute left-0 z-0"></i>
+              <input type="time" id="ticketTime" required onclick="try{this.showPicker()}catch(e){}" class="peer time-input-zen bg-transparent outline-none text-sm font-sans cursor-pointer text-ink w-full pl-5 relative z-10 min-w-[95px]">
+              <span class="absolute left-5 text-[#BDB8AD] font-serif pointer-events-none peer-valid:hidden text-sm z-0">時間</span>
+            </div>
+          </div>
+          <div class="flex flex-1 items-center gap-3">
+            <span class="text-xs text-ink-light tracking-widest w-8 font-serif">抵達/結束</span>
+            <div class="relative flex items-center flex-[3]">
+              <i class="fa-regular fa-calendar text-ink-light text-xs absolute left-0 z-0"></i>
+              <input type="date" id="ticketArrDate" class="bg-transparent outline-none text-sm font-sans cursor-pointer text-ink w-full pl-5 relative z-10 min-w-[110px]">
+            </div>
+            <div class="relative flex items-center flex-[2]">
+              <i class="fa-regular fa-clock text-ink-light text-xs absolute left-0 z-0"></i>
+              <input type="time" id="ticketArrTime" required onclick="try{this.showPicker()}catch(e){}" class="peer time-input-zen bg-transparent outline-none text-sm font-sans cursor-pointer text-ink w-full pl-5 relative z-10 min-w-[95px]">
+              <span class="absolute left-5 text-[#BDB8AD] font-serif pointer-events-none peer-valid:hidden text-sm z-0">時間</span>
+            </div>
+          </div>
+        </div>
+
+        <input type="text" id="ticketTitle" placeholder="路線或活動標題 (如: 濃飛巴士 名古屋→高山 / 吉卜力公園入場券)" class="input-zen w-full font-serif text-lg mb-5 text-ink-dark">
+        
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-5">
+          <div class="flex items-center border-b border-[#DFDDD6] pb-1 transition-all hover:border-ink-dark focus-within:border-ink-dark">
+            <input type="text" id="ticketNo" placeholder="班次/門票編號" class="bg-transparent outline-none w-full font-sans text-sm">
+          </div>
+          <div class="flex items-center border-b border-[#DFDDD6] pb-1 transition-all hover:border-ink-dark focus-within:border-ink-dark">
+            <input type="text" id="ticketTerminal" placeholder="航廈/月台/場館" class="bg-transparent outline-none w-full font-sans text-sm">
+          </div>
+          <div class="flex items-center border-b border-[#DFDDD6] pb-1 transition-all hover:border-ink-dark focus-within:border-ink-dark">
+            <input type="text" id="ticketSeat" placeholder="座位/區域" class="bg-transparent outline-none w-full font-sans text-sm">
+          </div>
+          <div class="flex items-center border-b border-[#DFDDD6] pb-1 transition-all hover:border-ink-dark focus-within:border-ink-dark">
+            <input type="text" id="ticketBaggage" placeholder="費用 (如: ¥4,500 或 $106)" class="bg-transparent outline-none w-full font-sans text-sm">
+          </div>
+        </div>
+
+        <div class="flex items-center border-b border-[#DFDDD6] pb-1 mb-5 transition-all hover:border-ink-dark focus-within:border-ink-dark md:w-1/2">
+          <i class="fa-solid fa-bookmark text-ink-light text-xs mr-3 opacity-70"></i>
+          <input type="text" id="ticketCode" placeholder="🔖 自訂標記 / 預約代碼" class="bg-transparent outline-none w-full font-sans text-sm">
+        </div>
+
+        <textarea id="ticketDesc" placeholder="備註 (接駁提示、QR Code 等)" class="input-zen w-full text-sm font-serif mb-4 leading-relaxed" rows="2"></textarea>
+
+        <div class="text-right flex justify-end items-center gap-4 mt-2">
+          <span id="ticketCancelBtn" onclick="cancelTicketEdit()" class="cursor-pointer text-sm text-ink-light hover:text-ink-dark hidden transition tracking-widest">取消</span>
+          <button id="ticketSubmitBtn" onclick="addTicket()" class="btn-zen whitespace-nowrap text-sm">儲存票券</button>
+        </div>
+      </div>
+      
+      <div id="ticketsList" class="space-y-6"></div>
+    </section>
+
+    <section id="shopping" class="tab-content hidden fade-in">
+      <div class="flex items-baseline gap-4 mb-4 md:mb-6">
+        <h2 class="text-2xl font-serif text-ink-dark tracking-wider">採買清單</h2>
+        <select id="shopCurrency" class="bg-transparent text-ink-light outline-none text-sm font-serif cursor-pointer border-b border-transparent hover:border-ink-light transition-all pb-0.5" onchange="saveData()"><option value="$">$ (台幣/美金)</option><option value="¥">¥ (日圓)</option><option value="₩">₩ (韓元)</option><option value="฿">฿ (泰銖)</option><option value="€">€ (歐元)</option><option value="£">£ (英鎊)</option></select>
+      </div>
+      <div id="shoppingTabs" class="flex overflow-x-auto whitespace-nowrap gap-5 md:gap-8 mb-8 text-[15px] font-serif pb-2 hide-scrollbar border-b border-paper-dark"></div>
+      
+      <div class="grid grid-cols-2 md:grid-cols-12 gap-5 md:gap-6 mb-8">
+        <input type="text" id="shopItem" placeholder="預計購入品項..." class="input-zen col-span-2 md:col-span-4 font-serif text-lg">
+        <input type="text" id="shopCat" placeholder="分類" list="shopCatList" class="input-zen col-span-1 md:col-span-3 font-serif text-sm">
+        <datalist id="shopCatList"></datalist>
+        <input type="text" id="shopBuyer" placeholder="對象" class="input-zen col-span-1 md:col-span-2 font-serif text-sm">
+        <input type="number" id="shopQty" placeholder="數量" class="input-zen col-span-1 md:col-span-1 font-sans text-sm">
+        <input type="number" id="shopPrice" placeholder="單價" class="input-zen col-span-1 md:col-span-2 font-sans text-sm">
+      </div>
+      
+      <div class="text-right flex justify-end items-center gap-4 mb-10">
+        <span id="shopCancelBtn" onclick="cancelShopEdit()" class="cursor-pointer text-sm text-ink-light hover:text-ink-dark hidden transition tracking-widest">取消</span>
+        <button id="shopSubmitBtn" onclick="addShopping()" class="btn-zen whitespace-nowrap">加入</button>
+      </div>
+      <div id="shoppingList" class="space-y-1"></div>
+    </section>
+
+    <section id="budget" class="tab-content hidden fade-in">
+      <div class="flex justify-between items-end mb-6 border-b border-paper-dark pb-4">
+        <h2 class="text-2xl font-serif text-ink-dark tracking-wider">支出結算</h2>
+        <div class="text-right">
+          <p class="text-xs text-ink-light tracking-widest mb-1">TOTAL</p>
+          <p class="text-3xl font-light text-ink-dark font-sans">$ <span id="totalExpense">0</span></p>
+        </div>
+      </div>
+
+      <div class="flex justify-between mb-8 pb-6 border-b border-paper-dark overflow-x-auto gap-2 hide-scrollbar">
+        <div class="flex flex-col items-center flex-1 min-w-[3rem]"><span class="text-xs border border-ink-light text-ink-light w-6 h-6 flex items-center justify-center rounded-full mb-2 font-serif">食</span><span class="font-sans text-sm text-ink-dark whitespace-nowrap">$ <span id="sum-食">0</span></span></div>
+        <div class="flex flex-col items-center flex-1 min-w-[3rem]"><span class="text-xs border border-ink-light text-ink-light w-6 h-6 flex items-center justify-center rounded-full mb-2 font-serif">宿</span><span class="font-sans text-sm text-ink-dark whitespace-nowrap">$ <span id="sum-宿">0</span></span></div>
+        <div class="flex flex-col items-center flex-1 min-w-[3rem]"><span class="text-xs border border-ink-light text-ink-light w-6 h-6 flex items-center justify-center rounded-full mb-2 font-serif">行</span><span class="font-sans text-sm text-ink-dark whitespace-nowrap">$ <span id="sum-行">0</span></span></div>
+        <div class="flex flex-col items-center flex-1 min-w-[3rem]"><span class="text-xs border border-ink-light text-ink-light w-6 h-6 flex items-center justify-center rounded-full mb-2 font-serif">購</span><span class="font-sans text-sm text-ink-dark whitespace-nowrap">$ <span id="sum-購">0</span></span></div>
+        <div class="flex flex-col items-center flex-1 min-w-[3rem]"><span class="text-xs border border-ink-light text-ink-light w-6 h-6 flex items-center justify-center rounded-full mb-2 font-serif">他</span><span class="font-sans text-sm text-ink-dark whitespace-nowrap">$ <span id="sum-他">0</span></span></div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+        <select id="bgType" class="input-zen w-full font-serif text-sm md:col-span-2"><option value="食">食</option><option value="宿">宿</option><option value="行">行</option><option value="購">購</option><option value="他">他</option></select>
+        <input type="text" id="bgDesc" placeholder="項目明細" class="input-zen w-full font-serif text-lg md:col-span-2">
+        <input type="number" id="bgAmt" placeholder="金額" class="input-zen w-full font-sans text-sm md:col-span-2">
+      </div>
+      <div class="text-right flex justify-end items-center gap-4 mb-10">
+        <span id="bgCancelBtn" onclick="cancelBgEdit()" class="cursor-pointer text-sm text-ink-light hover:text-ink-dark hidden transition tracking-widest">取消</span>
+        <button id="bgSubmitBtn" onclick="addBudget()" class="btn-zen whitespace-nowrap">記帳</button>
+      </div>
+      <div id="budgetList" class="space-y-1"></div>
+    </section>
+
+  </main>
+
+  <div id="deleteModal" class="fixed inset-0 bg-ink-dark/40 backdrop-blur-sm z-50 flex items-center justify-center hidden opacity-0 transition-opacity duration-300 p-4">
+    <div class="bg-[#FCFCFB] border border-paper-dark p-6 rounded-sm shadow-xl max-w-sm w-full font-serif text-ink-dark">
+      <h4 class="text-lg font-medium mb-3">確認刪除</h4>
+      <p id="deleteModalDesc" class="text-sm text-ink-light mb-6 leading-relaxed">確定要刪除此趟旅行嗎？刪除後將無法復原。</p>
+      <div class="flex justify-end gap-3 text-sm">
+        <button onclick="closeDeleteModal()" class="px-3 py-1.5 text-ink-light hover:text-ink-dark tracking-widest">取消</button>
+        <button onclick="confirmDeleteCurrentTrip()" class="px-4 py-1.5 border border-accent-red text-accent-red hover:bg-accent-red hover:text-white transition tracking-widest rounded-sm">確定刪除</button>
+      </div>
+    </div>
+  </div>
+
+  <footer class="h-20"></footer>
+
+  <script>
+    // ======= Supabase 初始化（已填入你的專屬金鑰） =======
+    const SUPABASE_URL = 'https://lxomytbdkwzkjagpioqb.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_wlRkHdN-0dmDVcNqJ4IlSA_GehtuRjQ';
+    const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    let currentUser = null;
+
+    async function loginWithGoogle() {
+      await supabase.auth.signInWithOAuth({
+        provider: 'google',
+        options: { redirectTo: window.location.origin }
+      });
+    }
+
+    async function logout() {
+      await supabase.auth.signOut();
+      currentUser = null;
+      localStorage.removeItem('travelAppStore_v2');
+      window.location.reload();
+    }
+
+    function toggleUserDropdown() {
+      const dropdown = document.getElementById('userDropdown');
+      if (dropdown) dropdown.classList.toggle('hidden');
+    }
+
+    function escapeHTML(str) {
+      if (typeof str !== 'string') return str;
+      return str.replace(/[&<>'"]/g, tag => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[tag]));
+    }
+
+    function createDefaultTripData(destName = '') {
+      return {
+        basic: { dest: destName, start: '', end: '', shopCurrency: '¥' },
+        itinerary: [], accommodation: [], tickets: [], shopping: [], budget: []
+      };
+    }
+
+    let store = {
+      activeTripId: 'trip_default',
+      trips: {
+        'trip_default': {
+          id: 'trip_default',
+          data: createDefaultTripData('我的旅行')
+        }
+      }
+    };
+
+    let appData = store.trips[store.activeTripId].data;
+
+    // 儲存邏輯：本地 + 雲端同步
+    async function saveStore() {
+      localStorage.setItem('travelAppStore_v2', JSON.stringify(store));
+      if (currentUser) {
+        await supabase.from('user_stores').upsert({
+          user_id: currentUser.id,
+          store_data: store,
+          updated_at: new Date().toISOString()
+        });
+      }
+    }
+
+    window.onload = async () => {
+      document.addEventListener('click', (e) => {
+        const menu = document.getElementById('userMenu');
+        const dropdown = document.getElementById('userDropdown');
+        if (menu && dropdown && !menu.contains(e.target)) {
+          dropdown.classList.add('hidden');
+        }
+      });
+
+      const { data: { session } } = await supabase.auth.getSession();
+      await handleAuth(session?.user || null);
+
+      supabase.auth.onAuthStateChange(async (_event, session) => {
+        await handleAuth(session?.user || null);
+      });
+
+      window.addEventListener('resize', updateTimelineArrows);
+    };
+
+    async function handleAuth(user) {
+      currentUser = user;
+      const loginBtn = document.getElementById('loginBtn');
+      const userMenu = document.getElementById('userMenu');
+      const userAvatar = document.getElementById('userAvatar');
+      const userEmailText = document.getElementById('userEmailText');
+
+      if (user) {
+        if (loginBtn) loginBtn.classList.add('hidden');
+        if (userMenu) {
+          userMenu.classList.remove('hidden');
+          userMenu.classList.add('flex');
+        }
+        if (userEmailText) userEmailText.innerText = user.email;
+        if (userAvatar) {
+          const initial = (user.email || 'U').charAt(0).toUpperCase();
+          userAvatar.innerText = initial;
+        }
+
+        const { data } = await supabase
+          .from('user_stores')
+          .select('store_data')
+          .eq('user_id', user.id)
+          .single();
+
+        if (data && data.store_data && data.store_data.trips) {
+          store = data.store_data;
+        } else {
+          await saveStore();
+        }
+      } else {
+        if (loginBtn) loginBtn.classList.remove('hidden');
+        if (userMenu) userMenu.classList.add('hidden');
+        
+        const local = localStorage.getItem('travelAppStore_v2');
+        if (local) {
+          try { store = JSON.parse(local); } catch(e){}
+        }
+      }
+
+      initAppUI();
+    }
+
+    function refreshTripSelector() {
+      const sel = document.getElementById('tripSelector');
+      if (!sel) return;
+      sel.innerHTML = Object.values(store.trips).map(t => {
+        const displayName = (t.data?.basic?.dest && t.data.basic.dest.trim()) ? t.data.basic.dest.trim() : '未命名旅程';
+        return `<option value="${escapeHTML(t.id)}" ${t.id === store.activeTripId ? 'selected' : ''}>${escapeHTML(displayName)}</option>`;
+      }).join('');
+    }
+
+    function switchTrip(tripId) {
+      if (!store.trips[tripId]) return;
+      store.activeTripId = tripId;
+      appData = store.trips[tripId].data;
+
+      if (!appData.basic) appData.basic = { dest: '', start: '', end: '', shopCurrency: '¥' };
+      if (!appData.itinerary) appData.itinerary = [];
+      if (!appData.accommodation) appData.accommodation = [];
+      if (!appData.tickets) appData.tickets = [];
+      if (!appData.shopping) appData.shopping = [];
+      if (!appData.budget) appData.budget = [];
+
+      cancelEdit();
+      cancelAccEdit();
+      cancelTicketEdit();
+      cancelShopEdit();
+      cancelBgEdit();
+
+      initAppUI();
+      saveStore();
+    }
+
+    function createNewTripDirect() {
+      const newId = 'trip_' + Date.now();
+      store.trips[newId] = {
+        id: newId,
+        data: createDefaultTripData('新旅程')
+      };
+      switchTrip(newId);
+      setTimeout(() => {
+        const destInput = document.getElementById('destInput');
+        if(destInput) {
+          destInput.focus();
+          destInput.select();
+        }
+      }, 100);
+    }
+
+    function cloneCurrentTripDirect() {
+      const current = store.trips[store.activeTripId];
+      const curDest = current?.data?.basic?.dest || '旅行';
+      const newId = 'trip_' + Date.now();
+      
+      const clonedData = JSON.parse(JSON.stringify(current.data));
+      clonedData.basic.dest = `${curDest} (副本)`;
+
+      store.trips[newId] = {
+        id: newId,
+        data: clonedData
+      };
+      switchTrip(newId);
+    }
+
+    function openDeleteModal() {
+      const tripIds = Object.keys(store.trips);
+      if (tripIds.length <= 1) {
+        alert('這是您目前唯一的手帳存檔，無法刪除。如需重置請直接修改內容。');
+        return;
+      }
+      const curDest = appData.basic?.dest || '未命名旅程';
+      document.getElementById('deleteModalDesc').innerText = `確定要刪除「${curDest}」嗎？此動作無法復原。`;
+      const modal = document.getElementById('deleteModal');
+      modal.classList.remove('hidden');
+      setTimeout(() => modal.classList.remove('opacity-0'), 10);
+    }
+
+    function closeDeleteModal() {
+      const modal = document.getElementById('deleteModal');
+      modal.classList.add('opacity-0');
+      setTimeout(() => modal.classList.add('hidden'), 300);
+    }
+
+    function confirmDeleteCurrentTrip() {
+      closeDeleteModal();
+      delete store.trips[store.activeTripId];
+      const nextTripId = Object.keys(store.trips)[0];
+      switchTrip(nextTripId);
+    }
+
+    function handleDestInput(val) {
+      appData.basic.dest = val;
+      refreshTripSelector();
+      saveData();
+    }
+
+    function initAppUI() {
+      if (!store.trips[store.activeTripId]) {
+        store.activeTripId = Object.keys(store.trips)[0];
+      }
+      appData = store.trips[store.activeTripId].data;
+
+      refreshTripSelector();
+
+      document.getElementById('destInput').value = appData.basic.dest || '';
+      document.getElementById('startDate').value = appData.basic.start || '';
+      document.getElementById('endDate').value = appData.basic.end || '';
+      document.getElementById('shopCurrency').value = appData.basic.shopCurrency || '¥';
+      
+      initializeDaySelect();
+      renderAll();
+
+      setTimeout(() => {
+        toggleItiForm(appData.itinerary.length === 0);
+        toggleAccForm(appData.accommodation.length === 0);
+        toggleTicketForm(appData.tickets.length === 0);
+      }, 150);
+    }
+
+    function saveData() {
+      appData.basic.dest = document.getElementById('destInput').value;
+      appData.basic.start = document.getElementById('startDate').value;
+      appData.basic.end = document.getElementById('endDate').value;
+      appData.basic.shopCurrency = document.getElementById('shopCurrency').value;
+      
+      if(appData.basic.start && appData.basic.end && !event?.target?.id?.includes('iti')) {
+        initializeDaySelect();
+      }
+      
+      saveStore();
+      renderAll();
+    }
+
+    function switchTab(tabId, btn) {
+      document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+      document.getElementById(tabId).classList.remove('hidden');
+      document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+      btn.classList.add('active');
+      if(tabId === 'itinerary') {
+        renderItinerary();
+        renderTimeline();
+      }
+    }
+
+    function jumpToEdit(module, id) {
+      if(module === 'ticket') {
+        const btn = document.querySelector('.tab-btn[onclick*="tickets"]');
+        if(btn) switchTab('tickets', btn);
+        editTicket(id);
+      } else if (module === 'acc') {
+        const btn = document.querySelector('.tab-btn[onclick*="accommodation"]');
+        if(btn) switchTab('accommodation', btn);
+        editAcc(id);
+      }
+    }
+
+    function getTripDates() {
+      const start = document.getElementById('startDate').value;
+      const end = document.getElementById('endDate').value;
+      const dict = {}; const revDict = {};
+      if(start && end) {
+        const sDate = new Date(start);
+        const eDate = new Date(end);
+        if(sDate <= eDate) {
+          const diffDays = Math.ceil((eDate - sDate) / (1000 * 60 * 60 * 24)) + 1;
+          for(let i = 1; i <= diffDays; i++) {
+            const curDate = new Date(sDate);
+            curDate.setDate(sDate.getDate() + (i - 1));
+            const yyyy = curDate.getFullYear();
+            const mm = String(curDate.getMonth() + 1).padStart(2, '0');
+            const dd = String(curDate.getDate()).padStart(2, '0');
+            const dateStr = `${yyyy}-${mm}-${dd}`;
+            const dayKey = `Day ${i}`;
+            dict[dateStr] = dayKey;
+            revDict[dayKey] = dateStr;
+          }
+        }
+      }
+      return { dict, revDict };
+    }
+
+    function initializeDaySelect() {
+      const select = document.getElementById('daySelect');
+      const formDaySelect = document.getElementById('itiDay'); 
+      const start = document.getElementById('startDate').value;
+      const end = document.getElementById('endDate').value;
+      
+      if(!start || !end) {
+        select.innerHTML = '<option value="Day 1">Day 1</option>';
+        formDaySelect.innerHTML = '<option value="Day 1">Day 1</option>';
+        return;
+      }
+      const sDate = new Date(start);
+      const eDate = new Date(end);
+      if (eDate < sDate) {
+        select.innerHTML = '<option value="Day 1">日期錯誤</option>';
+        formDaySelect.innerHTML = '<option value="Day 1">日期錯誤</option>';
+        return;
+      }
+      
+      const diffDays = Math.ceil((eDate - sDate) / (1000 * 60 * 60 * 24)) + 1;
+      let options = '<option value="ALL">全部日程</option>';
+      let formOptions = '';
+      const weekdays = ['日', '一', '二', '三', '四', '五', '六'];
+
+      for(let i=1; i<=diffDays; i++) {
+        const curDate = new Date(sDate);
+        curDate.setDate(sDate.getDate() + (i - 1));
+        const dateStr = `${curDate.getMonth() + 1}/${curDate.getDate()} (${weekdays[curDate.getDay()]})`;
+        const filterLabel = `Day ${i} - ${dateStr}`;
+        const formLabel = `Day ${i}`;
+        options += `<option value="Day ${i}">${filterLabel}</option>`;
+        formOptions += `<option value="Day ${i}">${formLabel}</option>`;
+      }
+      
+      const currentVal = select.value;
+      select.innerHTML = options;
+      formDaySelect.innerHTML = formOptions;
+      if(currentVal && Array.from(select.options).some(o => o.value === currentVal)) select.value = currentVal;
+      select.onchange = () => {
+        if (select.value !== 'ALL') formDaySelect.value = select.value;
+        renderItinerary();
+      };
+    }
+
+    function delItem(module, id) {
+      appData[module] = appData[module].filter(i => (i.id || i.item_id) !== id);
+      saveData();
+    }
+    function toggleCheck(module, id) {
+      const item = appData[module].find(i => (i.id || i.item_id) === id);
+      if(item) item.checked = !item.checked;
+      saveData();
+    }
+
+    let itiFormExpanded = true, accFormExpanded = true, ticketFormExpanded = true;
+    function toggleGenericForm(forceState, wrapperId, iconId, textId, stateVar, expandText, collapseText) {
+      const wrapper = document.getElementById(wrapperId);
+      const icon = document.getElementById(iconId);
+      const text = document.getElementById(textId);
+      if (!wrapper) return stateVar;
+      const isExpanded = forceState !== undefined ? forceState : !stateVar;
+      
+      if (isExpanded) {
+        wrapper.style.maxHeight = (wrapper.scrollHeight + 50) + 'px';
+        wrapper.style.opacity = '1';
+        wrapper.style.marginBottom = '2.5rem';
+        icon.className = 'fa-solid fa-minus text-xs';
+        text.innerText = collapseText;
+        setTimeout(() => { if (isExpanded) wrapper.style.maxHeight = 'none'; }, 360);
+      } else {
+        wrapper.style.maxHeight = wrapper.scrollHeight + 'px';
+        setTimeout(() => {
+          wrapper.style.maxHeight = '0px';
+          wrapper.style.opacity = '0';
+          wrapper.style.marginBottom = '0px';
+        }, 10);
+        icon.className = 'fa-solid fa-plus text-xs';
+        text.innerText = expandText;
+      }
+      return isExpanded;
+    }
+    function toggleItiForm(f) { itiFormExpanded = toggleGenericForm(f, 'itiFormWrapper', 'itiFormIcon', 'itiFormText', itiFormExpanded, '規劃新行程', '收合行程表單'); }
+    function toggleAccForm(f) { accFormExpanded = toggleGenericForm(f, 'accFormWrapper', 'accFormIcon', 'accFormText', accFormExpanded, '登記新訂房', '收合飯店表單'); }
+    function toggleTicketForm(f) { ticketFormExpanded = toggleGenericForm(f, 'ticketFormWrapper', 'ticketFormIcon', 'ticketFormText', ticketFormExpanded, '登記新票券', '收合票券表單'); }
+
+    let editingItiId = null;
+    function addItinerary() {
+      const day = document.getElementById('itiDay').value; 
+      const type = document.getElementById('itiType').value;
+      const time = document.getElementById('itiTime').value;
+      const title = document.getElementById('itiTitle').value;
+      const addr = document.getElementById('itiAddr').value;
+      const cost = document.getElementById('itiCost').value;
+      const desc = document.getElementById('itiDesc').value;
+      if(!title) return;
+      if (editingItiId) {
+        const index = appData.itinerary.findIndex(i => i.id === editingItiId);
+        if (index !== -1) appData.itinerary[index] = { ...appData.itinerary[index], day, type, time, title, addr, cost, desc };
+        editingItiId = null;
+        document.getElementById('itiSubmitBtn').innerText = '加入行程';
+        document.getElementById('itiCancelBtn').classList.add('hidden');
+      } else {
+        appData.itinerary.push({ day, type, time, title, addr, cost, desc, id: Date.now() });
+      }
+      ['itiTitle', 'itiAddr', 'itiCost', 'itiDesc', 'itiTime'].forEach(id => document.getElementById(id).value = '');
+      document.getElementById('itiType').value = '景點';
+      const currentFilter = document.getElementById('daySelect').value;
+      if (currentFilter !== 'ALL') document.getElementById('itiDay').value = currentFilter;
+      toggleItiForm(false); 
+      saveData();
+    }
+
+    function editItinerary(id) {
+      const item = appData.itinerary.find(i => i.id === id);
+      if(!item) return;
+      document.getElementById('itiDay').value = item.day;
+      document.getElementById('itiType').value = item.type;
+      document.getElementById('itiTime').value = item.time || '';
+      document.getElementById('itiTitle').value = item.title;
+      document.getElementById('itiAddr').value = item.addr;
+      document.getElementById('itiCost').value = item.cost;
+      document.getElementById('itiDesc').value = item.desc;
+      editingItiId = id;
+      document.getElementById('itiSubmitBtn').innerText = '儲存修改';
+      document.getElementById('itiCancelBtn').classList.remove('hidden');
+      toggleItiForm(true);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function cancelEdit() {
+      editingItiId = null;
+      ['itiTitle', 'itiAddr', 'itiCost', 'itiDesc', 'itiTime'].forEach(id => document.getElementById(id).value = '');
+      document.getElementById('itiType').value = '景點';
+      document.getElementById('itiSubmitBtn').innerText = '加入行程';
+      document.getElementById('itiCancelBtn').classList.add('hidden');
+      const currentFilter = document.getElementById('daySelect').value;
+      if (currentFilter !== 'ALL') document.getElementById('itiDay').value = currentFilter;
+      else document.getElementById('itiDay').selectedIndex = 0;
+      toggleItiForm(appData.itinerary.length === 0);
+    }
+
+    function renderItinerary() {
+      const currentFilter = document.getElementById('daySelect').value;
+      const list = document.getElementById('itiList');
+      const datesInfo = getTripDates();
+
+      let allEvents = [];
+
+      appData.itinerary.forEach(i => {
+        allEvents.push({
+          source: 'itinerary', id: i.id, day: i.day, 
+          date: datesInfo.revDict[i.day] || '9999-99-99', time: i.time || '23:59', originalTime: i.time,
+          type: i.type, title: i.title, addr: i.addr, cost: i.cost, desc: i.desc
+        });
+      });
+
+      appData.tickets.forEach(t => {
+        if(t.date) {
+          const mappedDay = datesInfo.dict[t.date] || 'Out of bound';
+          allEvents.push({
+            source: 'ticket', id: t.id, day: mappedDay,
+            date: t.date, time: t.time || '00:00', originalTime: t.time,
+            arrTime: t.arrTime, arrDate: t.arrDate,
+            type: t.type, title: t.title,
+            ticketNo: t.ticketNo, terminal: t.terminal, code: t.code, seat: t.seat, baggage: t.baggage
+          });
+        }
+      });
+
+      appData.accommodation.forEach(a => {
+        if(a.in) {
+          const sortTime = a.estInTime || a.inTime || '15:00';
+          allEvents.push({
+            source: 'acc_in', id: a.id || a.item_id, day: datesInfo.dict[a.in] || 'Out of bound',
+            date: a.in, time: sortTime, originalTime: sortTime, officialInTime: a.inTime, officialOutTime: a.outTime,
+            type: 'Check-in', title: a.name, addr: a.addr, code: a.code, price: a.price
+          });
+        }
+      });
+
+      if (currentFilter !== 'ALL') {
+        allEvents = allEvents.filter(ev => ev.day === currentFilter);
+      } else {
+        allEvents = allEvents.filter(ev => ev.day !== 'Out of bound');
+      }
+
+      allEvents.sort((a, b) => {
+        if (a.date !== b.date) return a.date.localeCompare(b.date);
+        if (a.time !== b.time) return a.time.localeCompare(b.time);
+        return a.source.localeCompare(b.source);
+      });
+      
+      if(allEvents.length === 0) {
+        list.innerHTML = `<div class="text-center py-16 text-ink-light font-serif tracking-widest">目前無排定行程</div>`;
+        return;
+      }
+
+      let currentDayHeader = '';
+      
+      list.innerHTML = allEvents.map((ev, index) => {
+        const isLast = index === allEvents.length - 1;
+        let dayHeaderHtml = '';
+        
+        if (currentFilter === 'ALL' && currentDayHeader !== ev.day) {
+          currentDayHeader = ev.day;
+          let detailedLabel = ev.day;
+          const start = document.getElementById('startDate').value;
+          if (start) {
+            const match = ev.day.match(/Day (\d+)/);
+            if (match) {
+              const dayNum = parseInt(match[1]);
+              const sDate = new Date(start);
+              curDate = new Date(sDate);
+              curDate.setDate(sDate.getDate() + (dayNum - 1));
+              const weekdays = ['日', '一', '二', '三', '四', '五', '六'];
+              detailedLabel = `Day ${dayNum} - ${curDate.getMonth() + 1}/${curDate.getDate()} (${weekdays[curDate.getDay()]})`;
+            }
+          }
+          dayHeaderHtml = `<h3 class="font-serif text-xl text-ink-dark tracking-widest mb-6 mt-8 border-b border-paper-dark pb-2">${escapeHTML(detailedLabel).toUpperCase()}</h3>`;
+        }
+
+        if (ev.source === 'itinerary') {
+          let iconClass = 'fa-location-dot';
+          if(ev.type === '交通') iconClass = 'fa-train';
+          if(ev.type === '美食') iconClass = 'fa-utensils';
+          if(ev.type === '購物') iconClass = 'fa-bag-shopping';
+          if(ev.type === '活動') iconClass = 'fa-camera';
+          
+          let costDisplay = ev.cost ? `<i class="fa-solid fa-coins text-[11px] opacity-60 mr-1.5"></i>${escapeHTML(ev.cost)}` : '';
+          return `
+          ${dayHeaderHtml}
+          <div class="flex items-stretch relative group fade-in mb-4 break-inside-avoid">
+            <div class="hidden md:flex w-20 flex-col items-center flex-shrink-0 relative">
+              <div class="text-2xl text-[#8C857B] py-2 z-10 text-center icon-node-bg"><i class="fa-solid ${iconClass}"></i></div>
+              <div class="flex flex-col text-[#DFDDD6] mt-1 text-[10px] z-10 py-1 icon-node-bg"><i class="fa-solid fa-caret-up mb-0.5"></i><i class="fa-solid fa-caret-down"></i></div>
+              ${!isLast ? `<div class="absolute top-10 bottom-[-40px] w-0 border-l-[3px] border-dotted border-[#DFDDD6] z-0"></div>` : ''}
+            </div>
+
+            <div class="flex-grow bg-white border border-[#F0EFED] p-5 shadow-[0_2px_10px_rgba(0,0,0,0.02)] mb-6 relative">
+              <div class="md:hidden absolute top-4 right-4 text-ink-light/40 text-base">
+                <i class="fa-solid ${iconClass}"></i>
+              </div>
+
+              <div class="time-col text-[#AFAAA3] text-sm tracking-wider mb-2 font-sans flex items-center">
+                <span>${ev.originalTime || '--:--'}</span> <span class="ml-3 font-serif">${escapeHTML(ev.type)}</span>
+              </div>
+              <h3 class="text-xl md:text-2xl font-serif text-ink-dark mb-3 pr-6 md:pr-0">${escapeHTML(ev.title)}</h3>
+              ${ev.addr ? `<div class="text-sm text-ink-light mb-3 flex items-start"><i class="fa-solid fa-location-dot text-accent-red mt-1 mr-2 flex-shrink-0 opacity-80"></i><span class="leading-relaxed font-serif">${escapeHTML(ev.addr)}</span></div>` : ''}
+              ${ev.desc ? `<p class="text-[15px] text-[#8C857B] leading-relaxed mb-6 font-serif whitespace-pre-wrap">${escapeHTML(ev.desc)}</p>` : ''}
+              <div class="flex justify-between items-end text-[13px] text-[#AFAAA3] mt-2 font-serif">
+                <div class="font-sans text-ink flex items-center">${costDisplay}</div>
+                <div class="flex gap-4 print-hidden">
+                  <button onclick="editItinerary(${ev.id})" class="text-ink-light hover:text-ink-dark transition" title="編輯"><i class="fa-solid fa-pen text-[13px]"></i></button>
+                  <button onclick="delItem('itinerary', ${ev.id})" class="text-ink-light hover:text-accent-red transition" title="刪除"><i class="fa-regular fa-trash-can text-[13px]"></i></button>
+                </div>
+              </div>
+            </div>
+          </div>`;
+          
+        } else if (ev.source === 'ticket') {
+          let timeSubDesk = ev.arrTime ? `→ ${ev.arrTime}` : '';
+          let timeSubMob  = ev.arrTime ? ` → ${ev.arrTime}` : '';
+
+          let isFlight = ev.type.includes('航班');
+          let isTrain  = ev.type.includes('鐵道');
+          let isBus    = ev.type.includes('巴士');
+          let isShip   = ev.type.includes('船班');
+          let isEvent  = ev.type.includes('活動') || ev.type.includes('門票');
+
+          let sideIcon = 'fa-ticket-simple';
+          let tagPrefix = 'NO.';
+
+          if (isFlight) { sideIcon = 'fa-plane-departure'; tagPrefix = 'FLIGHT'; }
+          else if (isTrain) { sideIcon = 'fa-train'; tagPrefix = 'TRAIN'; }
+          else if (isBus) { sideIcon = 'fa-bus'; tagPrefix = 'BUS'; }
+          else if (isShip) { sideIcon = 'fa-ferry'; tagPrefix = 'SHIP'; }
+          else if (isEvent) { sideIcon = 'fa-ticket'; tagPrefix = 'EVENT'; }
+
+          let costDisplay = ev.baggage ? `<i class="fa-solid fa-coins text-[11px] opacity-60 mr-1.5"></i>${escapeHTML(ev.baggage)}` : '';
+
+          return `
+          ${dayHeaderHtml}
+          <div class="flex items-stretch relative group fade-in mb-4 break-inside-avoid">
+            <div class="hidden md:flex w-20 flex-col items-center flex-shrink-0 relative">
+              <div class="text-2xl text-[#8C857B] py-2 z-10 text-center icon-node-bg"><i class="fa-solid ${sideIcon}"></i></div>
+              <div class="flex flex-col text-[#DFDDD6] mt-1 text-[10px] z-10 py-1 icon-node-bg"><i class="fa-solid fa-caret-up mb-0.5"></i><i class="fa-solid fa-caret-down"></i></div>
+              ${!isLast ? `<div class="absolute top-10 bottom-[-40px] w-0 border-l-[3px] border-dotted border-[#DFDDD6] z-0"></div>` : ''}
+            </div>
+            
+            <div class="flex-grow ticket-card-pdf bg-[#FCFCFB] border border-[#EBE8E1] shadow-[0_2px_10px_rgba(0,0,0,0.015)] mb-6 relative overflow-hidden rounded-sm flex flex-col md:flex-row w-full">
+              
+              <div class="ticket-stub-pdf py-2.5 px-4 md:p-5 w-full md:w-36 bg-[#F9F8F5] border-b md:border-b-0 md:border-r border-dashed border-[#EBE8E1] flex flex-row md:flex-col justify-between items-center md:items-start relative flex-shrink-0">
+                <div class="hidden md:block ticket-notch-top absolute -top-3 -right-3 w-6 h-6 bg-[#F6F5F0] rounded-full border border-[#EBE8E1] z-20"></div>
+                <div class="hidden md:block ticket-notch-bottom absolute -bottom-3 -right-3 w-6 h-6 bg-[#F6F5F0] rounded-full border border-[#EBE8E1] z-20"></div>
+
+                <div class="hidden md:block">
+                  <div class="flex justify-between items-center mb-1">
+                    <span class="text-[10px] font-sans font-semibold uppercase text-[#A39987] tracking-widest">${escapeHTML(ev.type)}</span>
+                    <i class="fa-solid ${sideIcon} text-xs text-[#A39987] opacity-60"></i>
+                  </div>
+                  <div class="text-2xl font-sans font-semibold text-ink-dark leading-tight">${ev.originalTime || '--:--'}</div>
+                  <div class="text-[11px] font-sans text-ink-light mt-0.5">${timeSubDesk}</div>
+                </div>
+
+                <div class="md:hidden flex flex-col">
+                  <div class="text-[10px] font-sans font-semibold uppercase text-[#A39987] tracking-widest mb-0.5">
+                    ${escapeHTML(ev.type)}
+                  </div>
+                  <div class="font-sans text-ink-dark leading-tight whitespace-nowrap flex items-baseline gap-1">
+                    <span class="text-xl font-bold tracking-tight">${ev.originalTime || '--:--'}</span>
+                    ${timeSubMob ? `<span class="text-xs font-normal text-ink-light/80 tracking-normal">${timeSubMob}</span>` : ''}
+                  </div>
+                </div>
+
+                <div class="md:hidden font-barcode text-2xl text-ink-dark/40 leading-none select-none tracking-tight my-auto">
+                  |||||||||||||||
+                </div>
+
+                <div class="hidden md:flex mt-4 font-sans text-xs text-ink items-center">
+                  ${costDisplay}
+                </div>
+              </div>
+
+              <div class="p-5 flex-grow flex flex-col justify-between relative bg-[#FCFCFB]">
+                <div>
+                  <h3 class="text-xl md:text-2xl font-serif text-ink-dark mb-3 tracking-wide leading-snug">${escapeHTML(ev.title)}</h3>
+                  
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs font-sans text-[#8C857B] mb-3">
+                    ${ev.ticketNo ? `<div class="bg-[#F8F7F3] px-2.5 py-1 rounded-sm"><span class="font-semibold text-[#A39987]">${tagPrefix}.</span> <span class="text-ink-dark">${escapeHTML(ev.ticketNo)}</span></div>` : ''}
+                    ${ev.seat ? `<div class="bg-[#F8F7F3] px-2.5 py-1 rounded-sm"><span class="font-semibold text-[#A39987]">SEAT.</span> <span class="text-ink-dark">${escapeHTML(ev.seat)}</span></div>` : ''}
+                    ${ev.terminal ? `<div class="sm:col-span-2 bg-[#F8F7F3] px-2.5 py-1 rounded-sm"><span class="font-semibold text-[#A39987]">${isEvent ? 'VENUE.' : 'PLATFORM.'}</span> <span class="text-ink-dark leading-relaxed">${escapeHTML(ev.terminal)}</span></div>` : ''}
+                  </div>
+
+                  ${ev.code ? `<div class="text-xs font-serif text-ink-dark bg-[#F4F3EE] inline-block px-2.5 py-1 rounded-sm mb-2">🔖 ${escapeHTML(ev.code)}</div>` : ''}
+                </div>
+
+                <div class="pt-3 border-t border-[#DFDDD6]/30 flex justify-between items-end">
+                  <div class="font-sans text-xs text-ink flex items-center md:hidden">${costDisplay}</div>
+                  <div class="hidden md:block font-barcode text-3xl text-ink-dark/30 leading-none select-none">|||||| |||| |||||||||||</div>
+                  
+                  <div class="print-hidden">
+                    <button onclick="jumpToEdit('ticket', ${ev.id})" class="text-[11px] font-serif italic text-ink-light hover:text-ink-dark transition tracking-widest flex items-center gap-1">
+                      Ticket ↗
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>`;
+
+        } else if (ev.source.startsWith('acc')) {
+          let officialInfo = ev.officialInTime ? `<span class="text-[11px] font-sans text-ink-light/80 md:ml-2 block md:inline">(官方 CHECK-IN ${ev.officialInTime})</span>` : '';
+          let costDisplay = ev.price ? `<i class="fa-solid fa-coins text-[11px] opacity-60 mr-1.5"></i>${escapeHTML(String(ev.price))}` : '';
+
+          return `
+          ${dayHeaderHtml}
+          <div class="flex items-stretch relative group fade-in mb-4 break-inside-avoid">
+            <div class="hidden md:flex w-20 flex-col items-center flex-shrink-0 relative">
+              <div class="text-2xl text-[#8C857B] py-2 z-10 text-center icon-node-bg"><i class="fa-solid fa-key"></i></div>
+              <div class="flex flex-col text-[#DFDDD6] mt-1 text-[10px] z-10 py-1 icon-node-bg"><i class="fa-solid fa-caret-up mb-0.5"></i><i class="fa-solid fa-caret-down"></i></div>
+              ${!isLast ? `<div class="absolute top-10 bottom-[-40px] w-0 border-l-[3px] border-dotted border-[#DFDDD6] z-0"></div>` : ''}
+            </div>
+
+            <div class="flex-grow bg-[#FCFCFB] border border-[#E5E3DC] shadow-[0_2px_10px_rgba(0,0,0,0.015)] mb-6 relative rounded-r-md flex overflow-hidden w-full">
+              <div class="w-10 md:w-16 bg-[#524E47] text-[#FCFCFB] flex flex-col items-center justify-between py-4 flex-shrink-0 relative">
+                <div class="w-3 h-3 rounded-full border-2 border-[#FCFCFB]/60 bg-[#33302A] shadow-inner"></div>
+                <span class="text-[9px] md:text-[10px] font-sans tracking-widest uppercase opacity-70 transform -rotate-90 whitespace-nowrap my-auto">HOTEL KEY</span>
+                <i class="fa-solid fa-door-closed text-xs opacity-60"></i>
+              </div>
+
+              <div class="p-4 md:p-5 flex-grow flex flex-col justify-between relative">
+                <div>
+                  <div class="time-col text-[#A39987] text-xs font-sans tracking-widest mb-2 flex flex-wrap items-center uppercase font-semibold">
+                    <span>${ev.originalTime || '--:--'} 預計入住</span>${officialInfo}
+                  </div>
+                  <h3 class="text-xl md:text-2xl font-serif text-ink-dark mb-2.5">${escapeHTML(ev.title)}</h3>
+                  ${ev.addr ? `<div class="text-sm text-ink-light mb-2 flex items-start"><i class="fa-solid fa-location-dot text-accent-red mt-1 mr-2 flex-shrink-0 opacity-80"></i><span class="leading-relaxed font-serif">${escapeHTML(ev.addr)}</span></div>` : ''}
+                  ${ev.code ? `<div class="text-xs font-serif text-ink-dark mt-2 bg-[#F6F5F0] inline-block px-2.5 py-1 rounded-sm">🔖 ${escapeHTML(ev.code)}</div>` : ''}
+                </div>
+
+                <div class="mt-4 pt-3 border-t border-[#DFDDD6]/30 flex justify-between items-end font-sans text-xs text-ink">
+                  <div>${costDisplay}</div>
+                  <div class="print-hidden">
+                    <button onclick="jumpToEdit('acc', ${ev.id})" class="text-[11px] font-serif italic text-ink-light hover:text-ink-dark transition tracking-widest flex items-center gap-1">
+                      Hotel ↗
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>`;
+        }
+      }).join('');
+    }
+
+    function scrollTimeline(amount) {
+      const container = document.getElementById('timelineContainer');
+      if (container) container.scrollBy({ left: amount, behavior: 'smooth' });
+    }
+
+    function updateTimelineArrows() {
+      const container = document.getElementById('timelineContainer');
+      const leftBtn = document.getElementById('scrollLeftBtn');
+      const rightBtn = document.getElementById('scrollRightBtn');
+      if (!container || !leftBtn || !rightBtn) return;
+      const isScrollable = container.scrollWidth > container.clientWidth;
+      leftBtn.style.visibility = isScrollable ? 'visible' : 'hidden';
+      rightBtn.style.visibility = isScrollable ? 'visible' : 'hidden';
+    }
+
+    function renderTimeline() {
+      const container = document.getElementById('timelineWrapper');
+      const content = document.getElementById('timelineContent');
+      const start = document.getElementById('startDate').value;
+      const end = document.getElementById('endDate').value;
+      
+      if (!start || !end) { container.classList.add('hidden'); return; }
+      const sDate = new Date(start);
+      const eDate = new Date(end);
+      if (eDate < sDate) { container.classList.add('hidden'); return; }
+      container.classList.remove('hidden');
+      
+      const diffDays = Math.ceil((eDate - sDate) / (1000 * 60 * 60 * 24)) + 1;
+      const weekdays = ['日', '一', '二', '三', '四', '五', '六'];
+      let html = '';
+
+      for (let i = 1; i <= diffDays; i++) {
+        const curDate = new Date(sDate);
+        curDate.setDate(sDate.getDate() + (i - 1));
+        const dateStr = `${curDate.getMonth() + 1}/${curDate.getDate()} (${weekdays[curDate.getDay()]})`;
+        
+        let hotelName = '無住宿安排';
+        if (appData.accommodation && appData.accommodation.length > 0) {
+          const matchAcc = appData.accommodation.find(acc => {
+            if (acc.in && acc.out) {
+              const d = new Date(curDate), inD = new Date(acc.in), outD = new Date(acc.out);
+              d.setHours(0,0,0,0); inD.setHours(0,0,0,0); outD.setHours(0,0,0,0);
+              return d >= inD && d < outD;
+            } else if (acc.in) {
+              const d = new Date(curDate), inD = new Date(acc.in);
+              d.setHours(0,0,0,0); inD.setHours(0,0,0,0);
+              return d.getTime() === inD.getTime();
+            }
+            return false;
+          });
+          if (matchAcc) hotelName = matchAcc.name;
+        }
+        
+        const dayKey = `Day ${i}`;
+        const dayItinerary = appData.itinerary.filter(item => item.day === dayKey);
+        let activityTitle = '自由安排';
+        if (dayItinerary.length > 0) {
+          const sorted = [...dayItinerary].sort((a, b) => (a.time || '23:59').localeCompare(b.time || '23:59'));
+          const attraction = sorted.find(item => item.type === '景點');
+          activityTitle = attraction ? attraction.title : sorted[0].title;
+        }
+        
+        html += `
+        <div class="w-[130px] md:w-[170px] flex flex-col items-center flex-shrink-0 text-center select-none relative group">
+          <div class="text-xs font-sans text-ink-dark font-medium tracking-wider">Day ${i}</div>
+          <div class="text-[10px] text-ink-light font-sans mt-0.5">${dateStr}</div>
+          <div class="text-xs font-serif text-ink mt-1.5 mb-1 truncate w-full px-1.5 h-5 leading-relaxed" title="${escapeHTML(activityTitle)}">${escapeHTML(activityTitle)}</div>
+          <div class="relative w-full flex items-center justify-center my-1.5 h-4">
+            <div class="absolute left-0 right-0 h-[1px] bg-paper-dark top-1/2 -translate-y-1/2 z-0"></div>
+            <div class="w-2.5 h-2.5 rounded-full bg-accent relative z-10 border-2 border-paper group-hover:scale-125 transition duration-300"></div>
+          </div>
+          <div class="text-[11px] text-ink-light truncate w-full mt-1 h-5 px-1 leading-relaxed" title="${escapeHTML(hotelName)}">
+            <span class="opacity-95 text-[#606A7C] font-medium"><i class="fa-solid fa-bed text-[10px] mr-1 opacity-70"></i>${escapeHTML(hotelName)}</span>
+          </div>
+        </div>`;
+      }
+      content.innerHTML = html;
+      setTimeout(updateTimelineArrows, 100);
+    }
+
+    let editingAccId = null;
+    function addAcc() {
+      const name = document.getElementById('accName').value;
+      const addr = document.getElementById('accAddr').value;
+      const code = document.getElementById('accCode').value;
+      const inDate = document.getElementById('accIn').value;
+      const inTime = document.getElementById('accInTime').value;
+      const outDate = document.getElementById('accOut').value;
+      const outTime = document.getElementById('accOutTime').value;
+      const estInTime = document.getElementById('accEstInTime').value;
+      const price = document.getElementById('accPrice').value;
+      const payDate = document.getElementById('accPayDate').value;
+      const desc = document.getElementById('accDesc').value;
+
+      if (!name) return;
+      if (editingAccId) {
+        const index = appData.accommodation.findIndex(a => (a.id || a.item_id) === editingAccId);
+        if (index !== -1) appData.accommodation[index] = { ...appData.accommodation[index], name, addr, code, in: inDate, inTime, out: outDate, outTime, estInTime, price, payDate, desc };
+        editingAccId = null;
+        document.getElementById('accSubmitBtn').innerText = '儲存飯店';
+        document.getElementById('accCancelBtn').classList.add('hidden');
+      } else {
+        appData.accommodation.push({ name, addr, code, in: inDate, inTime, out: outDate, outTime, estInTime, price, payDate, desc, id: Date.now() });
+      }
+      ['accName', 'accAddr', 'accCode', 'accIn', 'accOut', 'accPrice', 'accPayDate', 'accDesc', 'accInTime', 'accOutTime', 'accEstInTime'].forEach(el => document.getElementById(el).value = '');
+      toggleAccForm(false);
+      saveData();
+    }
+
+    function editAcc(id) {
+      const item = appData.accommodation.find(a => (a.id || a.item_id) === id);
+      if(!item) return;
+      document.getElementById('accName').value = item.name || '';
+      document.getElementById('accAddr').value = item.addr || '';
+      document.getElementById('accCode').value = item.code || '';
+      document.getElementById('accIn').value = item.in || '';
+      document.getElementById('accInTime').value = item.inTime || '';
+      document.getElementById('accOut').value = item.out || '';
+      document.getElementById('accOutTime').value = item.outTime || '';
+      document.getElementById('accEstInTime').value = item.estInTime || '';
+      document.getElementById('accPrice').value = item.price || '';
+      document.getElementById('accPayDate').value = item.payDate || '';
+      document.getElementById('accDesc').value = item.desc || '';
+      editingAccId = id;
+      document.getElementById('accSubmitBtn').innerText = '儲存修改';
+      document.getElementById('accCancelBtn').classList.remove('hidden');
+      toggleAccForm(true);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function cancelAccEdit() {
+      editingAccId = null;
+      ['accName', 'accAddr', 'accCode', 'accIn', 'accOut', 'accPrice', 'accPayDate', 'accDesc', 'accInTime', 'accOutTime', 'accEstInTime'].forEach(el => document.getElementById(el).value = '');
+      document.getElementById('accSubmitBtn').innerText = '儲存飯店';
+      document.getElementById('accCancelBtn').classList.add('hidden');
+      toggleAccForm(appData.accommodation.length === 0);
+    }
+
+    function renderAccommodation() {
+      const list = document.getElementById('accList');
+      if(appData.accommodation.length === 0) {
+        list.innerHTML = `<div class="text-center py-16 text-ink-light font-serif tracking-widest">目前無訂房資訊</div>`;
+        return;
+      }
+      const sortedAcc = [...appData.accommodation].sort((a, b) => {
+        if (a.in && b.in) return a.in !== b.in ? a.in.localeCompare(b.in) : 0;
+        else if (a.in && !b.in) return -1;
+        else if (!a.in && b.in) return 1;
+        return (a.id || a.item_id || 0) - (b.id || b.item_id || 0);
+      });
+
+      list.innerHTML = sortedAcc.map(a => {
+        const inTimeStr = a.inTime ? `<span class="text-[11px] text-[#8C857B] ml-2 font-sans bg-[#DFDDD6]/30 px-1.5 py-0.5 rounded tracking-wider"><i class="fa-regular fa-clock mr-1 opacity-70"></i>${a.inTime}</span>` : '';
+        const outTimeStr = a.outTime ? `<span class="text-[11px] text-[#8C857B] ml-2 font-sans bg-[#DFDDD6]/30 px-1.5 py-0.5 rounded tracking-wider"><i class="fa-regular fa-clock mr-1 opacity-70"></i>${a.outTime}</span>` : '';
+        const estTimeStr = a.estInTime ? `<div class="col-span-1 md:col-span-2 text-xs font-serif text-accent-red mt-1"><i class="fa-regular fa-clock mr-1"></i>個人預計入住時間：${a.estInTime}</div>` : '';
+        const descDisplay = a.desc ? `<p class="text-[14px] text-[#8C857B] leading-relaxed mt-4 pt-4 border-t border-paper-dark/50 whitespace-pre-wrap font-serif">${escapeHTML(a.desc)}</p>` : '';
+        const payDisplay = a.payDate ? `<div><span class="text-xs uppercase tracking-widest mr-2 opacity-60 font-serif">PAY</span> <span class="font-sans text-ink">${a.payDate}</span></div>` : '';
+        const codeDisplay = a.code ? `<div class="col-span-1 md:col-span-2 mt-1 font-serif text-sm text-ink">🔖 ${escapeHTML(a.code)}</div>` : '';
+        const currentId = a.id || a.item_id;
+        
+        return `
+        <div class="bg-white border border-[#F0EFED] p-5 md:p-6 shadow-[0_2px_10px_rgba(0,0,0,0.02)] mb-6 group fade-in break-inside-avoid relative">
+          <div class="absolute top-0 right-0 bg-paper-dark/30 text-ink-light px-3 py-1 text-[10px] rounded-bl font-sans tracking-widest">已同步至行程</div>
+          <h3 class="text-2xl font-serif text-ink-dark mb-5 mt-2">${escapeHTML(a.name)}</h3>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-y-3 gap-x-4 text-sm text-ink-light mb-4 items-center">
+            <div class="flex items-center"><span class="text-xs uppercase tracking-widest w-8 opacity-60 font-serif">IN</span> <span class="font-sans text-ink">${a.in || '--'}</span>${inTimeStr}</div>
+            <div class="flex items-center"><span class="text-xs uppercase tracking-widest w-8 opacity-60 font-serif">OUT</span> <span class="font-sans text-ink">${a.out || '--'}</span>${outTimeStr}</div>
+            ${estTimeStr}
+            <div><span class="text-xs uppercase tracking-widest mr-2 opacity-60 font-serif">PRICE</span> <span class="font-sans text-ink">${a.price ? escapeHTML(String(a.price)) : '--'}</span></div>
+            ${payDisplay}
+            ${codeDisplay}
+          </div>
+          ${a.addr ? `<div class="text-sm text-ink-light border-t border-paper-dark pt-4 mt-4 flex items-start"><i class="fa-solid fa-location-dot mt-1 mr-2 opacity-60 text-accent-red"></i><span class="font-serif leading-relaxed">${escapeHTML(a.addr)}</span></div>` : ''}
+          ${descDisplay}
+          <div class="text-right mt-4 pt-4 border-t border-paper-dark/30 print-hidden flex justify-end gap-4">
+            <button onclick="editAcc(${currentId})" class="text-ink-light hover:text-ink-dark transition" title="編輯"><i class="fa-solid fa-pen text-[13px]"></i></button>
+            <button onclick="delItem('accommodation', ${currentId})" class="text-ink-light hover:text-accent-red transition" title="刪除"><i class="fa-regular fa-trash-can text-[13px]"></i></button>
+          </div>
+        </div>`
+      }).join('');
+    }
+
+    let editingTicketId = null;
+    function addTicket() {
+      const type = document.getElementById('ticketType').value;
+      const date = document.getElementById('ticketDate').value;
+      const time = document.getElementById('ticketTime').value;
+      const arrDate = document.getElementById('ticketArrDate').value;
+      const arrTime = document.getElementById('ticketArrTime').value;
+      const title = document.getElementById('ticketTitle').value;
+      const ticketNo = document.getElementById('ticketNo').value;
+      const terminal = document.getElementById('ticketTerminal').value;
+      const code = document.getElementById('ticketCode').value;
+      const seat = document.getElementById('ticketSeat').value;
+      const baggage = document.getElementById('ticketBaggage').value;
+      const desc = document.getElementById('ticketDesc').value;
+
+      if (!title || !date) { alert('請至少填寫「出發/開始日期」與「標題」！'); return; }
+
+      if (editingTicketId) {
+        const index = appData.tickets.findIndex(t => t.id === editingTicketId);
+        if (index !== -1) appData.tickets[index] = { ...appData.tickets[index], type, date, time, arrDate, arrTime, title, ticketNo, terminal, code, seat, baggage, desc };
+        editingTicketId = null;
+        document.getElementById('ticketSubmitBtn').innerText = '儲存票券';
+        document.getElementById('ticketCancelBtn').classList.add('hidden');
+      } else {
+        appData.tickets.push({ type, date, time, arrDate, arrTime, title, ticketNo, terminal, code, seat, baggage, desc, id: Date.now() });
+      }
+
+      ['ticketDate', 'ticketTime', 'ticketArrDate', 'ticketArrTime', 'ticketTitle', 'ticketNo', 'ticketTerminal', 'ticketCode', 'ticketSeat', 'ticketBaggage', 'ticketDesc'].forEach(id => document.getElementById(id).value = '');
+      document.getElementById('ticketType').value = '✈️ 航班';
+      toggleTicketForm(false);
+      saveData();
+    }
+
+    function editTicket(id) {
+      const t = appData.tickets.find(i => i.id === id);
+      if(!t) return;
+      document.getElementById('ticketType').value = t.type || '✈️ 航班';
+      document.getElementById('ticketDate').value = t.date || '';
+      document.getElementById('ticketTime').value = t.time || '';
+      document.getElementById('ticketArrDate').value = t.arrDate || '';
+      document.getElementById('ticketArrTime').value = t.arrTime || '';
+      document.getElementById('ticketTitle').value = t.title || '';
+      document.getElementById('ticketNo').value = t.ticketNo || '';
+      document.getElementById('ticketTerminal').value = t.terminal || '';
+      document.getElementById('ticketCode').value = t.code || '';
+      document.getElementById('ticketSeat').value = t.seat || '';
+      document.getElementById('ticketBaggage').value = t.baggage || '';
+      document.getElementById('ticketDesc').value = t.desc || '';
+      
+      editingTicketId = id;
+      document.getElementById('ticketSubmitBtn').innerText = '儲存修改';
+      document.getElementById('ticketCancelBtn').classList.remove('hidden');
+      toggleTicketForm(true);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function cancelTicketEdit() {
+      editingTicketId = null;
+      ['ticketDate', 'ticketTime', 'ticketArrDate', 'ticketArrTime', 'ticketTitle', 'ticketNo', 'ticketTerminal', 'ticketCode', 'ticketSeat', 'ticketBaggage', 'ticketDesc'].forEach(id => document.getElementById(id).value = '');
+      document.getElementById('ticketType').value = '✈️ 航班';
+      document.getElementById('ticketSubmitBtn').innerText = '儲存票券';
+      document.getElementById('ticketCancelBtn').classList.add('hidden');
+      toggleTicketForm(appData.tickets.length === 0);
+    }
+
+    function renderTickets() {
+      const list = document.getElementById('ticketsList');
+      if(appData.tickets.length === 0) {
+        list.innerHTML = `<div class="text-center py-16 text-ink-light font-serif tracking-widest">目前無票務預訂</div>`;
+        return;
+      }
+      
+      const sorted = [...appData.tickets].sort((a, b) => {
+        if (a.date !== b.date) return a.date.localeCompare(b.date);
+        return (a.time || '00:00').localeCompare(b.time || '00:00');
+      });
+
+      list.innerHTML = sorted.map(t => {
+        const arrTimeDisplay = t.arrTime ? ` → ${t.arrDate && t.arrDate !== t.date ? `${t.arrDate} ` : ''}${t.arrTime}` : '';
+
+        return `
+        <div class="bg-white border border-[#F0EFED] p-5 md:p-6 shadow-[0_2px_10px_rgba(0,0,0,0.02)] mb-6 group fade-in break-inside-avoid relative">
+          <div class="absolute top-0 right-0 bg-paper-dark/30 text-ink-light px-3 py-1 text-[10px] rounded-bl font-sans tracking-widest">已同步至行程</div>
+          <div class="text-[#A39987] text-sm tracking-wider mb-2 font-sans flex items-center">
+            <span>${t.date} ${t.time || ''}${arrTimeDisplay}</span> <span class="ml-3 font-serif">${escapeHTML(t.type)}</span>
+          </div>
+          <h3 class="text-2xl font-serif text-ink-dark mb-4">${escapeHTML(t.title)}</h3>
+          
+          <div class="grid grid-cols-2 gap-y-3 gap-x-4 text-sm text-ink-light mb-4 items-center font-sans">
+            ${t.ticketNo ? `<div><span class="text-[11px] uppercase tracking-widest mr-2 opacity-60 font-serif">編號/班次</span> <span class="text-ink">${escapeHTML(t.ticketNo)}</span></div>` : ''}
+            ${t.terminal ? `<div><span class="text-[11px] uppercase tracking-widest mr-2 opacity-60 font-serif">航廈/場館</span> <span class="text-ink">${escapeHTML(t.terminal)}</span></div>` : ''}
+            ${t.seat ? `<div><span class="text-[11px] uppercase tracking-widest mr-2 opacity-60 font-serif">座位/區域</span> <span class="text-ink">${escapeHTML(t.seat)}</span></div>` : ''}
+            ${t.baggage ? `<div><span class="text-[11px] uppercase tracking-widest mr-2 opacity-60 font-serif">費用</span> <span class="text-ink">${escapeHTML(t.baggage)}</span></div>` : ''}
+            ${t.code ? `<div class="col-span-2 mt-1 font-serif text-sm text-ink">🔖 ${escapeHTML(t.code)}</div>` : ''}
+          </div>
+          ${t.desc ? `<p class="text-[14px] text-[#8C857B] leading-relaxed mt-4 pt-4 border-t border-paper-dark/50 whitespace-pre-wrap font-serif">${escapeHTML(t.desc)}</p>` : ''}
+          
+          <div class="text-right mt-4 pt-4 border-t border-paper-dark/30 print-hidden flex justify-end gap-4">
+            <button onclick="editTicket(${t.id})" class="text-ink-light hover:text-ink-dark transition" title="編輯"><i class="fa-solid fa-pen text-[13px]"></i></button>
+            <button onclick="delItem('tickets', ${t.id})" class="text-ink-light hover:text-accent-red transition" title="刪除"><i class="fa-regular fa-trash-can text-[13px]"></i></button>
+          </div>
+        </div>`
+      }).join('');
+    }
+
+    let editingShopId = null;
+    let currentShopCat = 'ALL'; 
+    function switchShopTab(cat) { currentShopCat = cat; renderShopping(); }
+    
+    function addShopping() {
+      const item = document.getElementById('shopItem').value;
+      const category = document.getElementById('shopCat').value || '未分類';
+      const buyer = document.getElementById('shopBuyer').value || '';
+      const qty = document.getElementById('shopQty').value || 1; 
+      const price = document.getElementById('shopPrice').value;
+      if(!item) return;
+      if (editingShopId) {
+        const index = appData.shopping.findIndex(s => s.id === editingShopId);
+        if (index !== -1) appData.shopping[index] = { ...appData.shopping[index], item, category, buyer, qty, price };
+        editingShopId = null;
+        document.getElementById('shopSubmitBtn').innerText = '加入';
+        document.getElementById('shopCancelBtn').classList.add('hidden');
+      } else {
+        appData.shopping.push({ item, category, buyer, qty, price, checked: false, id: Date.now() });
+      }
+      ['shopItem', 'shopCat', 'shopBuyer', 'shopQty', 'shopPrice'].forEach(id => document.getElementById(id).value = '');
+      currentShopCat = category;
+      saveData();
+    }
+
+    function editShopping(id) {
+      const item = appData.shopping.find(s => s.id === id);
+      if(!item) return;
+      document.getElementById('shopItem').value = item.item || '';
+      document.getElementById('shopCat').value = item.category || '';
+      document.getElementById('shopBuyer').value = item.buyer || '';
+      document.getElementById('shopQty').value = item.qty || '';
+      document.getElementById('shopPrice').value = item.price || '';
+      editingShopId = id;
+      document.getElementById('shopSubmitBtn').innerText = '儲存修改';
+      document.getElementById('shopCancelBtn').classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function cancelShopEdit() {
+      editingShopId = null;
+      ['shopItem', 'shopCat', 'shopBuyer', 'shopQty', 'shopPrice'].forEach(id => document.getElementById(id).value = '');
+      document.getElementById('shopSubmitBtn').innerText = '加入';
+      document.getElementById('shopCancelBtn').classList.add('hidden');
+    }
+
+    function renderShopping() {
+      const currencySym = appData.basic.shopCurrency || '¥';
+      const allCats = appData.shopping.map(s => s.category || '未分類');
+      const uniqueCats = ['ALL', ...new Set(allCats)];
+      if (!uniqueCats.includes(currentShopCat)) currentShopCat = 'ALL';
+
+      const tabsHtml = uniqueCats.map(cat => {
+        const isActive = cat === currentShopCat;
+        const activeClass = isActive ? 'text-ink-dark border-b-2 border-ink-dark font-medium' : 'text-ink-light hover:text-ink-dark';
+        return `<button onclick="switchShopTab(this.dataset.cat)" data-cat="${escapeHTML(cat)}" class="pb-1 transition-all tracking-widest ${activeClass}">${cat === 'ALL' ? '全部項目' : escapeHTML(cat)}</button>`;
+      }).join('');
+      document.getElementById('shoppingTabs').innerHTML = tabsHtml;
+
+      document.getElementById('shopCatList').innerHTML = [...new Set(allCats)].map(cat => `<option value="${escapeHTML(cat)}">`).join('');
+
+      const displayItems = currentShopCat === 'ALL' ? appData.shopping : appData.shopping.filter(s => (s.category || '未分類') === currentShopCat);
+
+      const listHtml = displayItems.map(s => {
+        const total = parseInt(s.price || 0) * parseInt(s.qty || 1);
+        const catBadge = (currentShopCat === 'ALL' && s.category) ? `<span class="text-[10px] bg-paper-dark/30 text-ink-light px-1.5 py-0.5 rounded font-sans whitespace-nowrap">${escapeHTML(s.category)}</span>` : '';
+        const buyerBadge = s.buyer ? `<span class="text-[10px] bg-[#A39987]/20 text-[#524E47] px-1.5 py-0.5 rounded font-sans whitespace-nowrap"><i class="fa-regular fa-user text-[9px] mr-1 opacity-70"></i>${escapeHTML(s.buyer)}</span>` : '';
+
+        return `
+        <div class="flex items-start py-3 border-b border-paper-dark group fade-in">
+          <label class="relative flex items-center cursor-pointer mr-4 mt-1 flex-shrink-0">
+            <input type="checkbox" class="peer appearance-none w-4 h-4 border border-ink-light rounded-sm checked:bg-ink-dark checked:border-ink-dark cursor-pointer transition-all" ${s.checked ? 'checked' : ''} onchange="toggleCheck('shopping', ${s.id})">
+            <i class="fa-solid fa-check absolute text-[10px] text-white opacity-0 peer-checked:opacity-100 left-1/2 top-1/2 transform -translate-x-1/2 -translate-y-1/2 pointer-events-none"></i>
+          </label>
+          <div class="flex-grow flex flex-col min-w-0">
+            <div class="font-serif tracking-wide leading-tight ${s.checked ? 'line-through text-ink-light' : 'text-ink-dark'}">${escapeHTML(s.item)} <span class="text-xs font-sans text-ink-light ml-2">x ${s.qty || 1}</span></div>
+            ${(catBadge || buyerBadge) ? `<div class="flex flex-wrap gap-1.5 mt-1.5">${catBadge}${buyerBadge}</div>` : ''}
+          </div>
+          <span class="font-sans text-sm text-ink-light mr-4 md:mr-6 flex-shrink-0 pt-0.5">${currencySym} ${total.toLocaleString()}</span>
+          <div class="flex gap-4 print-hidden items-center flex-shrink-0 pt-0.5">
+            <button onclick="editShopping(${s.id})" class="text-ink-light hover:text-ink-dark transition" title="編輯"><i class="fa-solid fa-pen text-[13px]"></i></button>
+            <button onclick="delItem('shopping', ${s.id})" class="text-ink-light hover:text-accent-red transition" title="刪除"><i class="fa-regular fa-trash-can text-[13px]"></i></button>
+          </div>
+        </div>`;
+      }).join('');
+      document.getElementById('shoppingList').innerHTML = listHtml || `<div class="text-center py-10 text-ink-light font-serif tracking-widest text-sm">此分類尚無項目</div>`;
+    }
+
+    let editingBgId = null;
+    function addBudget() {
+      const type = document.getElementById('bgType').value;
+      const desc = document.getElementById('bgDesc').value;
+      const amt = parseFloat(document.getElementById('bgAmt').value);
+      if(!desc || isNaN(amt)) return;
+      if (editingBgId) {
+        const index = appData.budget.findIndex(b => b.id === editingBgId);
+        if (index !== -1) appData.budget[index] = { ...appData.budget[index], type, desc, amt };
+        editingBgId = null;
+        document.getElementById('bgSubmitBtn').innerText = '記帳';
+        document.getElementById('bgCancelBtn').classList.add('hidden');
+      } else {
+        appData.budget.push({ type, desc, amt, id: Date.now() });
+      }
+      document.getElementById('bgDesc').value = ''; 
+      document.getElementById('bgAmt').value = '';
+      saveData();
+    }
+
+    function editBudget(id) {
+      const item = appData.budget.find(b => b.id === id);
+      if(!item) return;
+      document.getElementById('bgType').value = item.type || '食';
+      document.getElementById('bgDesc').value = item.desc || '';
+      document.getElementById('bgAmt').value = item.amt || '';
+      editingBgId = id;
+      document.getElementById('bgSubmitBtn').innerText = '儲存修改';
+      document.getElementById('bgCancelBtn').classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function cancelBgEdit() {
+      editingBgId = null;
+      document.getElementById('bgType').value = '食';
+      document.getElementById('bgDesc').value = '';
+      document.getElementById('bgAmt').value = '';
+      document.getElementById('bgSubmitBtn').innerText = '記帳';
+      document.getElementById('bgCancelBtn').classList.add('hidden');
+    }
+
+    function renderBudget() {
+      const list = document.getElementById('budgetList');
+      let total = 0, sums = { '食': 0, '宿': 0, '行': 0, '購': 0, '他': 0 };
+      list.innerHTML = appData.budget.map(b => {
+        total += b.amt;
+        if (sums[b.type] !== undefined) sums[b.type] += b.amt;
+        else if (b.type === '樂') sums['他'] += b.amt;
+        
+        return `
+        <div class="flex items-center py-4 border-b border-paper-dark group fade-in">
+          <span class="text-xs border border-ink-light text-ink-light w-6 h-6 flex items-center justify-center rounded-full mr-4 font-serif flex-shrink-0">${escapeHTML(b.type)}</span>
+          <span class="font-serif text-ink flex-grow">${escapeHTML(b.desc)}</span>
+          <span class="font-sans text-ink-dark mr-4 md:mr-6 flex-shrink-0">$ ${b.amt.toLocaleString()}</span>
+          <div class="flex gap-4 print-hidden items-center flex-shrink-0">
+            <button onclick="editBudget(${b.id})" class="text-ink-light hover:text-ink-dark transition" title="編輯"><i class="fa-solid fa-pen text-[13px]"></i></button>
+            <button onclick="delItem('budget', ${b.id})" class="text-ink-light hover:text-accent-red transition" title="刪除"><i class="fa-regular fa-trash-can text-[13px]"></i></button>
+          </div>
+        </div>`
+      }).join('');
+      document.getElementById('totalExpense').innerText = total.toLocaleString();
+      Object.keys(sums).forEach(key => {
+        const el = document.getElementById(`sum-${key}`);
+        if (el) el.innerText = sums[key].toLocaleString();
+      });
+    }
+
+    function renderAll() {
+      const activeTabBtn = document.querySelector('.tab-btn.active');
+      if (activeTabBtn) {
+        const currentTab = activeTabBtn.getAttribute('onclick').match(/'([^']+)'/)[1];
+        if(currentTab === 'itinerary') renderItinerary();
+      }
+      renderTimeline(); 
+      renderAccommodation(); 
+      renderTickets();
+      renderShopping(); 
+      renderBudget();
+    }
+  </script>
+</body>
+</html>
