@@ -3,7 +3,12 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>TABI NOTE｜旅・旅行計劃手帳（免費免下載・支援匯出PDF）｜NorthApp</title>
+  <title>旅・TABI 旅行手帳｜免費自由行行程規劃與記帳｜NorthApp</title>
+  <!-- 網站識別圖示 (Favicon & Apple Touch Icon) -->
+  <link rel="icon" type="image/png" href="https://app.northgo.tw/wp-content/uploads/2026/11/cropped-Northapp-logo-0-1.png">
+  <link rel="shortcut icon" type="image/png" href="https://app.northgo.tw/wp-content/uploads/2026/11/cropped-Northapp-logo-0-1.png">
+  <link rel="apple-touch-icon" href="https://app.northgo.tw/wp-content/uploads/2026/11/cropped-Northapp-logo-0-1.png">
+
   <!-- 基本 SEO 設定 -->
   <meta name="description" content="TABI NOTE 是 NorthApp 推出的日系極簡旅行手帳，免下載打開即用！整合每日行程、飯店訂房、交通票券、採買清單與旅費記帳，支援一鍵匯出雜誌風 A4 PDF。">
   <meta name="keywords" content="旅行手帳, 旅遊手帳, 日系行程表, 旅遊規劃, 自由行行程表, 旅遊記帳, 交通票券管理, TABI NOTE, Travel Planner, 日本自由行, NorthApp">
@@ -14,7 +19,7 @@
   <!-- Open Graph / Facebook & LINE 社群分享卡片 -->
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://app.northgo.tw/tabi/">
-  <meta property="og:title" content="TABI NOTE｜日系極簡旅行計劃手帳（免費免下載・一鍵匯出 PDF）">
+  <meta property="og:title" content="旅・TABI 旅行手帳｜免費自由行行程規劃與記帳｜NorthApp">
   <meta property="og:description" content="專為自由行旅人設計的日系極簡旅行手帳。整合日程、飯店、交通憑證、採買與開銷記帳，支援一鍵匯出雜誌風 PDF。">
   <meta property="og:image" content="https://images.unsplash.com/photo-1488646953014-85cb44e25828?q=80&w=1200&auto=format&fit=crop">
   <meta property="og:site_name" content="NorthApp">
@@ -23,8 +28,8 @@
   <!-- Twitter / X 分享卡片 -->
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:url" content="https://app.northgo.tw/tabi/">
-  <meta name="twitter:title" content="TABI NOTE｜日系極簡旅行計劃手帳">
-  <meta name="twitter:description" content="專為自由行旅人設計的日系極簡旅行手帳。整合日程、飯店、交通憑證與開銷記帳，支援一鍵匯出雜誌風 PDF。">
+  <meta name="twitter:title" content="旅・TABI 旅行手帳｜免費自由行行程規劃與記帳｜NorthApp">
+  <meta name="twitter:description" content="專為自由行旅人設計的日系極簡旅行手帳。整合日程、飯店、交通憑證、採買與開銷記帳，支援一鍵匯出雜誌風 PDF。">
   <meta name="twitter:image" content="https://images.unsplash.com/photo-1488646953014-85cb44e25828?q=80&w=1200&auto=format&fit=crop">
 
   <!-- 行動裝置介面風格匹配 (對應背景色 #F6F5F0) -->
@@ -55,7 +60,11 @@
         "publisher": {
           "@type": "Organization",
           "name": "NorthApp",
-          "url": "https://app.northgo.tw/"
+          "url": "https://app.northgo.tw/",
+          "logo": {
+            "@type": "ImageObject",
+            "url": "https://app.northgo.tw/wp-content/uploads/2026/11/cropped-Northapp-logo-0-1.png"
+          }
         }
       },
       {
@@ -66,7 +75,7 @@
             "name": "TABI NOTE 旅行計劃手帳需要下載 App 或付費嗎？",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "完全免費且免下載安裝，打開網頁即可規劃多趟旅行；支援本機自動存檔，也可選擇登入 Google 帳號跨裝置雲端同步。"
+              "text": "完全免費且免下載安裝，打開網頁即可規劃多趟旅行，資料自動保存在本機瀏覽器中。"
             }
           },
           {
@@ -661,9 +670,6 @@
         const { data: { session } } = await supabaseClient.auth.getSession();
         if (session?.user) {
           await handleAuth(session.user);
-        } else {
-          const loginBtn = document.getElementById('loginBtn');
-          if (loginBtn) loginBtn.classList.remove('hidden');
         }
       } catch (e) {
         console.error('Auth session error:', e);
@@ -713,7 +719,6 @@
           console.error('Fetch cloud data error:', err);
         }
       } else {
-        if (loginBtn) loginBtn.classList.remove('hidden');
         if (userMenu) userMenu.classList.add('hidden');
       }
 
