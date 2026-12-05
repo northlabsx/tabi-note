@@ -4,11 +4,6 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>旅・TABI 旅行手帳｜免費自由行行程規劃與記帳｜NorthApp</title>
-  <!-- 網站識別圖示 (Favicon & Apple Touch Icon) -->
-  <link rel="icon" type="image/png" href="https://app.northgo.tw/wp-content/uploads/2026/11/cropped-Northapp-logo-0-1.png">
-  <link rel="shortcut icon" type="image/png" href="https://app.northgo.tw/wp-content/uploads/2026/11/cropped-Northapp-logo-0-1.png">
-  <link rel="apple-touch-icon" href="https://app.northgo.tw/wp-content/uploads/2026/11/cropped-Northapp-logo-0-1.png">
-
   <!-- 基本 SEO 設定 -->
   <meta name="description" content="TABI NOTE 是 NorthApp 推出的日系極簡旅行手帳，免下載打開即用！整合每日行程、飯店訂房、交通票券、採買清單與旅費記帳，支援一鍵匯出雜誌風 A4 PDF。">
   <meta name="keywords" content="旅行手帳, 旅遊手帳, 日系行程表, 旅遊規劃, 自由行行程表, 旅遊記帳, 交通票券管理, TABI NOTE, Travel Planner, 日本自由行, NorthApp">
@@ -19,7 +14,7 @@
   <!-- Open Graph / Facebook & LINE 社群分享卡片 -->
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://app.northgo.tw/tabi/">
-  <meta property="og:title" content="旅・TABI 旅行手帳｜免費自由行行程規劃與記帳｜NorthApp">
+  <meta property="og:title" content="旅・TABI 旅行手帳｜免費自由行行程規劃與記帳">
   <meta property="og:description" content="專為自由行旅人設計的日系極簡旅行手帳。整合日程、飯店、交通憑證、採買與開銷記帳，支援一鍵匯出雜誌風 PDF。">
   <meta property="og:image" content="https://images.unsplash.com/photo-1488646953014-85cb44e25828?q=80&w=1200&auto=format&fit=crop">
   <meta property="og:site_name" content="NorthApp">
@@ -28,8 +23,8 @@
   <!-- Twitter / X 分享卡片 -->
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:url" content="https://app.northgo.tw/tabi/">
-  <meta name="twitter:title" content="旅・TABI 旅行手帳｜免費自由行行程規劃與記帳｜NorthApp">
-  <meta name="twitter:description" content="專為自由行旅人設計的日系極簡旅行手帳。整合日程、飯店、交通憑證、採買與開銷記帳，支援一鍵匯出雜誌風 PDF。">
+  <meta name="twitter:title" content="旅・TABI 旅行手帳｜免費自由行行程規劃與記帳">
+  <meta name="twitter:description" content="專為自由行旅人設計的日系極簡旅行手帳。整合日程、飯店、交通憑證與開銷記帳，支援一鍵匯出雜誌風 PDF。">
   <meta name="twitter:image" content="https://images.unsplash.com/photo-1488646953014-85cb44e25828?q=80&w=1200&auto=format&fit=crop">
 
   <!-- 行動裝置介面風格匹配 (對應背景色 #F6F5F0) -->
@@ -45,7 +40,7 @@
     "@graph": [
       {
         "@type": "WebApplication",
-        "name": "TABI NOTE 旅・旅行計劃手帳",
+        "name": "旅・TABI 旅行手帳",
         "alternateName": ["TABI NOTE", "日系極簡旅行計劃手帳"],
         "url": "https://app.northgo.tw/tabi/",
         "description": "TABI NOTE 是專為旅人設計的日系極簡旅行手帳。傳遞日系紙墨溫度與實體票券質感，整合日程、住宿、交通憑證、採買清單與開銷記帳，支援一鍵匯出雜誌風 PDF。",
@@ -60,11 +55,7 @@
         "publisher": {
           "@type": "Organization",
           "name": "NorthApp",
-          "url": "https://app.northgo.tw/",
-          "logo": {
-            "@type": "ImageObject",
-            "url": "https://app.northgo.tw/wp-content/uploads/2026/11/cropped-Northapp-logo-0-1.png"
-          }
+          "url": "https://app.northgo.tw/"
         }
       },
       {
@@ -72,10 +63,10 @@
         "mainEntity": [
           {
             "@type": "Question",
-            "name": "TABI NOTE 旅行計劃手帳需要下載 App 或付費嗎？",
+            "name": "旅・TABI 旅行手帳需要下載 App 或付費嗎？",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "完全免費且免下載安裝，打開網頁即可規劃多趟旅行，資料自動保存在本機瀏覽器中。"
+              "text": "完全免費且免下載安裝，打開網頁即可規劃多趟旅行；支援本機自動存檔，也可選擇登入 Google 帳號跨裝置雲端同步。"
             }
           },
           {
@@ -122,9 +113,22 @@
     .hide-scrollbar::-webkit-scrollbar { display: none; }
     .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
+    /* 統一移除 iOS 原生厚重下拉框外觀，保留日系極簡質感 */
+    select.zen-select {
+      -webkit-appearance: none;
+      -moz-appearance: none;
+      appearance: none;
+      background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%239E978E' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+      background-repeat: no-repeat;
+      background-position: right 0.5rem center;
+      background-size: 0.85em;
+      padding-right: 1.65rem !important;
+    }
+
     /* 防止 iOS Safari 點擊輸入框自動放大畫面 */
     @media (max-width: 640px) {
-      input[type="text"], input[type="number"], select, textarea { font-size: 16px !important; }
+      input[type="text"], input[type="number"], textarea { font-size: 16px !important; }
+      select { font-size: 14px !important; }
     }
 
     .tab-btn { position: relative; color: #9E978E; transition: all 0.4s ease; font-weight: 300; padding: 0.5rem 1rem; letter-spacing: 0.1em; }
@@ -222,27 +226,20 @@
     </div>
   </div>
 
-  <!-- 旅程檔案管理列 ＋ Google 登入選單 -->
-  <div id="tripManagerBar" class="print-hidden max-w-5xl mx-auto px-5 md:px-6 pt-4 pb-2">
-    <div class="flex flex-wrap items-center justify-between border-b border-paper-dark/60 pb-3 gap-3">
+  <!-- 旅程檔案管理列 ＋ Google 登入選單（手機版精簡緊湊排列） -->
+  <div id="tripManagerBar" class="print-hidden max-w-5xl mx-auto px-4 md:px-6 pt-3.5 md:pt-4 pb-2">
+    <div class="flex flex-wrap items-center justify-between border-b border-paper-dark/60 pb-3 gap-2.5">
       
-      <!-- 左側：手帳切換 -->
-      <div class="flex items-center gap-2 flex-grow sm:flex-grow-0">
-        <i class="fa-solid fa-book-bookmark text-xs text-ink-light"></i>
-        <span class="text-xs font-serif text-ink-light tracking-widest">手帳檔：</span>
-        <select id="tripSelector" onchange="switchTrip(this.value)" class="bg-transparent text-xs font-serif text-ink-dark border border-paper-dark px-2.5 py-1 outline-none cursor-pointer rounded-sm hover:border-ink-light transition-all min-w-[150px] max-w-[240px] truncate"></select>
+      <!-- 左側：手帳切換（手機版移除 iOS 原生膠囊厚框） -->
+      <div class="flex items-center gap-1.5 min-w-0 flex-1 sm:flex-initial">
+        <i class="fa-solid fa-book-bookmark text-xs text-ink-light flex-shrink-0"></i>
+        <span class="text-xs font-serif text-ink-light tracking-wider whitespace-nowrap">手帳檔：</span>
+        <select id="tripSelector" onchange="switchTrip(this.value)" class="zen-select bg-white/80 text-xs font-serif text-ink-dark border border-paper-dark px-2.5 py-1.5 outline-none cursor-pointer rounded-sm hover:border-ink-light transition-all min-w-[115px] sm:min-w-[150px] max-w-[190px] sm:max-w-[240px] truncate"></select>
       </div>
 
-      <!-- 中間：操作按鈕 -->
-      <div class="flex items-center gap-2 text-xs font-serif text-ink-light">
-        <button onclick="createNewTripDirect()" class="hover:text-ink-dark transition px-2.5 py-1 border border-paper-dark hover:border-ink rounded-sm flex items-center gap-1.5"><i class="fa-solid fa-plus text-[10px]"></i> 新建旅程</button>
-        <button onclick="cloneCurrentTripDirect()" class="hover:text-ink-dark transition px-2.5 py-1 border border-paper-dark hover:border-ink rounded-sm flex items-center gap-1.5"><i class="fa-regular fa-copy text-[10px]"></i> 複製</button>
-        <button onclick="openDeleteModal()" class="hover:text-accent-red transition px-2.5 py-1 border border-paper-dark hover:border-accent-red rounded-sm flex items-center gap-1.5"><i class="fa-regular fa-trash-can text-[10px]"></i> 刪除</button>
-      </div>
-
-      <!-- 右側：Google 登入狀態與頭像選單 -->
-      <div class="relative ml-auto">
-       <button id="loginBtn" onclick="loginWithGoogle()" class="hidden text-xs font-serif text-ink-light hover:text-ink-dark border border-paper-dark px-3 py-1 rounded-sm flex items-center gap-1.5 transition">
+      <!-- 右側：Google 登入狀態（手機版置於第一排最右邊，節省垂直高度） -->
+      <div class="relative order-2 sm:order-3 sm:ml-auto flex-shrink-0">
+       <button id="loginBtn" onclick="loginWithGoogle()" class="hidden text-xs font-serif text-ink-light hover:text-ink-dark border border-paper-dark bg-white/70 px-2.5 py-1.5 rounded-sm flex items-center gap-1.5 transition whitespace-nowrap">
           <i class="fa-brands fa-google text-xs"></i> 登入同步
         </button>
         
@@ -259,10 +256,17 @@
         </div>
       </div>
 
+      <!-- 中間：操作按鈕（手機版自動占滿第二排等寬並排） -->
+      <div class="w-full sm:w-auto order-3 sm:order-2 grid grid-cols-3 sm:flex items-center gap-2 text-xs font-serif text-ink-light pt-0.5 sm:pt-0">
+        <button onclick="createNewTripDirect()" class="justify-center hover:text-ink-dark bg-white/60 sm:bg-transparent transition px-2.5 py-1.5 sm:py-1 border border-paper-dark hover:border-ink rounded-sm flex items-center gap-1 whitespace-nowrap"><i class="fa-solid fa-plus text-[10px]"></i> 新建旅程</button>
+        <button onclick="cloneCurrentTripDirect()" class="justify-center hover:text-ink-dark bg-white/60 sm:bg-transparent transition px-2.5 py-1.5 sm:py-1 border border-paper-dark hover:border-ink rounded-sm flex items-center gap-1 whitespace-nowrap"><i class="fa-regular fa-copy text-[10px]"></i> 複製</button>
+        <button onclick="openDeleteModal()" class="justify-center hover:text-accent-red bg-white/60 sm:bg-transparent transition px-2.5 py-1.5 sm:py-1 border border-paper-dark hover:border-accent-red rounded-sm flex items-center gap-1 whitespace-nowrap"><i class="fa-regular fa-trash-can text-[10px]"></i> 刪除</button>
+      </div>
+
     </div>
   </div>
 
-  <header class="max-w-5xl mx-auto px-5 md:px-6 pt-6 md:pt-10 pb-2">
+  <header class="max-w-5xl mx-auto px-4 md:px-6 pt-5 md:pt-10 pb-2">
     <div class="flex flex-row justify-between items-start md:items-end border-b border-paper-dark pb-4 md:pb-6 gap-2">
       <div class="flex flex-col flex-shrink-0 items-start md:items-center pt-1 md:pt-0">
         <h1 class="text-xl md:text-3xl font-serif text-ink-light md:text-ink-dark tracking-widest md:tracking-[0.12em] leading-none">旅<span class="mx-1 md:mx-3 font-sans font-light">‧</span><span class="font-sans font-light">TABI</span></h1>
@@ -272,15 +276,15 @@
       <div class="flex flex-col items-end w-full">
         <input type="text" id="destInput" placeholder="前往何處？" class="bg-transparent text-2xl md:text-3xl font-serif text-ink-dark outline-none w-full text-right placeholder:text-ink-light/50 pb-1 md:pb-2" oninput="handleDestInput(this.value)">
         <div class="flex items-center justify-end text-xs md:text-sm text-ink-light mt-1">
-          <input type="date" id="startDate" class="bg-transparent outline-none text-ink-dark cursor-pointer text-center min-w-[110px] md:min-w-[130px] border-b border-ink-light/40 pb-1 hover:border-ink-dark focus:border-ink-dark transition-all" onchange="saveData()">
-          <span class="font-light opacity-50 px-2 pb-1">一</span>
-          <input type="date" id="endDate" class="bg-transparent outline-none text-ink-dark cursor-pointer text-center min-w-[110px] md:min-w-[130px] border-b border-ink-light/40 pb-1 hover:border-ink-dark focus:border-ink-dark transition-all" onchange="saveData()">
+          <input type="date" id="startDate" class="bg-transparent outline-none text-ink-dark cursor-pointer text-center min-w-[105px] md:min-w-[130px] border-b border-ink-light/40 pb-1 hover:border-ink-dark focus:border-ink-dark transition-all" onchange="saveData()">
+          <span class="font-light opacity-50 px-1.5 md:px-2 pb-1">一</span>
+          <input type="date" id="endDate" class="bg-transparent outline-none text-ink-dark cursor-pointer text-center min-w-[105px] md:min-w-[130px] border-b border-ink-light/40 pb-1 hover:border-ink-dark focus:border-ink-dark transition-all" onchange="saveData()">
         </div>
       </div>
     </div>
   </header>
 
-  <nav class="max-w-5xl mx-auto px-4 md:px-6 mb-8 md:mb-12 overflow-x-auto whitespace-nowrap hide-scrollbar">
+  <nav class="max-w-5xl mx-auto px-4 md:px-6 mb-7 md:mb-12 overflow-x-auto whitespace-nowrap hide-scrollbar">
     <div class="flex justify-start md:justify-center items-center border-b border-transparent gap-0">
       <button class="tab-btn active font-serif" onclick="switchTab('itinerary', this)">行程</button>
       <button class="tab-btn font-serif" onclick="switchTab('accommodation', this)">飯店</button>
@@ -297,9 +301,10 @@
   <main class="max-w-3xl mx-auto px-4 sm:px-6 overflow-hidden">
 
     <section id="itinerary" class="tab-content block fade-in">
-      <div class="flex justify-between items-center mb-4 md:mb-6">
-        <h2 class="text-2xl font-serif text-ink-dark tracking-wider">日程安排</h2>
-        <select id="daySelect" class="bg-transparent border border-paper-dark text-ink px-4 py-1 outline-none cursor-pointer text-sm tracking-widest uppercase max-w-[180px] md:max-w-none"></select>
+      <div class="flex justify-between items-center mb-4 md:mb-6 gap-2">
+        <h2 class="text-xl md:text-2xl font-serif text-ink-dark tracking-wider whitespace-nowrap">日程安排</h2>
+        <!-- 修正手機版 iOS 原生框切字問題 -->
+        <select id="daySelect" class="zen-select bg-white/80 border border-paper-dark text-ink px-3 py-1.5 outline-none cursor-pointer text-xs md:text-sm tracking-wider uppercase rounded-sm"></select>
       </div>
 
       <div id="timelineWrapper" class="print-hidden mb-8 relative group w-full overflow-hidden">
@@ -316,22 +321,23 @@
         </button>
       </div>
 
-      <div id="itiFormWrapper" class="bg-white border border-paper-dark p-5 md:p-6 shadow-[0_2px_10px_rgba(0,0,0,0.02)] mb-10 overflow-hidden">
-        <div class="flex flex-wrap md:flex-nowrap gap-4 mb-5">
-          <select id="itiDay" class="input-zen font-serif text-sm w-20 flex-shrink-0"><option value="Day 1">Day 1</option></select>
-          <select id="itiType" class="input-zen font-serif text-sm w-24 flex-shrink-0">
+      <div id="itiFormWrapper" class="bg-white border border-paper-dark p-4 md:p-6 shadow-[0_2px_10px_rgba(0,0,0,0.02)] mb-10 overflow-hidden">
+        <!-- 手機版改為 2x2 網格不遮版，桌機版維持 4 欄並排 -->
+        <div class="grid grid-cols-2 md:flex md:flex-nowrap gap-3.5 md:gap-4 mb-5">
+          <select id="itiDay" class="zen-select input-zen font-serif text-sm w-full md:w-24 flex-shrink-0"><option value="Day 1">Day 1</option></select>
+          <select id="itiType" class="zen-select input-zen font-serif text-sm w-full md:w-28 flex-shrink-0">
             <option value="景點">景點</option>
             <option value="交通">交通</option>
             <option value="美食">美食</option>
             <option value="購物">購物</option>
             <option value="活動">活動</option>
           </select>
-          <div class="relative flex items-center flex-1 border-b border-[#DFDDD6] pb-1 transition-all hover:border-ink-dark focus-within:border-ink-dark">
+          <div class="relative flex items-center w-full md:flex-1 border-b border-[#DFDDD6] pb-1 transition-all hover:border-ink-dark focus-within:border-ink-dark">
             <i class="fa-regular fa-clock text-ink-light text-xs mr-2 opacity-70 z-10"></i>
             <input type="time" id="itiTime" required onclick="try{this.showPicker()}catch(e){}" class="peer time-input-zen bg-transparent outline-none w-full text-sm font-sans text-ink cursor-pointer relative z-10">
             <span class="absolute left-6 text-[#BDB8AD] font-serif pointer-events-none peer-valid:hidden text-sm z-0">時間</span>
           </div>
-          <div class="flex items-center flex-1 border-b border-[#DFDDD6] pb-1 transition-all hover:border-ink-dark focus-within:border-ink-dark">
+          <div class="flex items-center w-full md:flex-1 border-b border-[#DFDDD6] pb-1 transition-all hover:border-ink-dark focus-within:border-ink-dark">
             <i class="fa-solid fa-coins text-ink-light text-xs mr-2 opacity-70"></i>
             <input type="text" id="itiCost" placeholder="費用" class="bg-transparent outline-none w-full font-sans text-sm placeholder:text-[#BDB8AD] placeholder:font-serif">
           </div>
@@ -359,9 +365,9 @@
         </button>
       </div>
 
-      <div id="accFormWrapper" class="bg-white border border-paper-dark p-5 md:p-6 shadow-[0_2px_10px_rgba(0,0,0,0.02)] mb-10 overflow-hidden">
+      <div id="accFormWrapper" class="bg-white border border-paper-dark p-4 md:p-6 shadow-[0_2px_10px_rgba(0,0,0,0.02)] mb-10 overflow-hidden">
         <input type="text" id="accName" placeholder="飯店名稱" class="input-zen w-full font-serif text-xl mb-4 text-ink-dark">
-        <div class="flex flex-wrap md:flex-nowrap gap-4 mb-6">
+        <div class="flex flex-col md:flex-row gap-4 mb-6">
           <div class="flex items-center flex-[2] border-b border-[#DFDDD6] pb-1 transition-all hover:border-ink-dark focus-within:border-ink-dark">
             <i class="fa-solid fa-location-dot text-ink-light text-xs mr-3 opacity-70"></i>
             <input type="text" id="accAddr" placeholder="地址或交通指引" class="bg-transparent outline-none w-full font-serif text-sm">
@@ -372,40 +378,45 @@
           </div>
         </div>
 
+        <!-- 手機版優化：IN / OUT 標籤與日期時間不擠壓 -->
         <div class="bg-[#F6F5F0]/50 p-4 md:p-5 mb-6 border border-paper-dark flex flex-col md:flex-row gap-4 md:gap-6 rounded-sm">
-          <div class="flex flex-1 items-center gap-3 border-b md:border-b-0 md:border-r border-paper-dark pb-4 md:pb-0 md:pr-4">
-            <span class="text-xs text-ink-light tracking-widest w-6 font-serif">IN</span>
-            <div class="relative flex items-center flex-[3]">
-              <i class="fa-regular fa-calendar text-ink-light text-xs absolute left-0 z-0"></i>
-              <input type="date" id="accIn" class="bg-transparent outline-none text-sm font-sans cursor-pointer text-ink w-full pl-5 relative z-10 min-w-[110px]">
-            </div>
-            <div class="relative flex items-center flex-[2]">
-              <i class="fa-regular fa-clock text-ink-light text-xs absolute left-0 z-0"></i>
-              <input type="time" id="accInTime" required onclick="try{this.showPicker()}catch(e){}" class="peer time-input-zen bg-transparent outline-none text-sm font-sans cursor-pointer text-ink w-full pl-5 relative z-10 min-w-[95px]">
-              <span class="absolute left-5 text-[#BDB8AD] font-serif pointer-events-none peer-valid:hidden text-sm z-0"> Check-in</span>
+          <div class="flex flex-col sm:flex-row flex-1 sm:items-center gap-2 sm:gap-3 border-b md:border-b-0 md:border-r border-paper-dark pb-4 md:pb-0 md:pr-4">
+            <span class="text-xs text-ink-light tracking-widest w-8 font-serif font-medium">IN</span>
+            <div class="grid grid-cols-2 sm:flex sm:flex-1 gap-3 w-full">
+              <div class="relative flex items-center sm:flex-[3]">
+                <i class="fa-regular fa-calendar text-ink-light text-xs absolute left-0 z-0"></i>
+                <input type="date" id="accIn" class="bg-transparent outline-none text-sm font-sans cursor-pointer text-ink w-full pl-5 relative z-10">
+              </div>
+              <div class="relative flex items-center sm:flex-[2]">
+                <i class="fa-regular fa-clock text-ink-light text-xs absolute left-0 z-0"></i>
+                <input type="time" id="accInTime" required onclick="try{this.showPicker()}catch(e){}" class="peer time-input-zen bg-transparent outline-none text-sm font-sans cursor-pointer text-ink w-full pl-5 relative z-10">
+                <span class="absolute left-5 text-[#BDB8AD] font-serif pointer-events-none peer-valid:hidden text-sm z-0">Check-in</span>
+              </div>
             </div>
           </div>
-          <div class="flex flex-1 items-center gap-3">
-            <span class="text-xs text-ink-light tracking-widest w-8 font-serif">OUT</span>
-            <div class="relative flex items-center flex-[3]">
-              <i class="fa-regular fa-calendar text-ink-light text-xs absolute left-0 z-0"></i>
-              <input type="date" id="accOut" class="bg-transparent outline-none text-sm font-sans cursor-pointer text-ink w-full pl-5 relative z-10 min-w-[110px]">
-            </div>
-            <div class="relative flex items-center flex-[2]">
-              <i class="fa-regular fa-clock text-ink-light text-xs absolute left-0 z-0"></i>
-              <input type="time" id="accOutTime" required onclick="try{this.showPicker()}catch(e){}" class="peer time-input-zen bg-transparent outline-none text-sm font-sans cursor-pointer text-ink w-full pl-5 relative z-10 min-w-[95px]">
-              <span class="absolute left-5 text-[#BDB8AD] font-serif pointer-events-none peer-valid:hidden text-sm z-0"> Check-out</span>
+          <div class="flex flex-col sm:flex-row flex-1 sm:items-center gap-2 sm:gap-3">
+            <span class="text-xs text-ink-light tracking-widest w-8 font-serif font-medium">OUT</span>
+            <div class="grid grid-cols-2 sm:flex sm:flex-1 gap-3 w-full">
+              <div class="relative flex items-center sm:flex-[3]">
+                <i class="fa-regular fa-calendar text-ink-light text-xs absolute left-0 z-0"></i>
+                <input type="date" id="accOut" class="bg-transparent outline-none text-sm font-sans cursor-pointer text-ink w-full pl-5 relative z-10">
+              </div>
+              <div class="relative flex items-center sm:flex-[2]">
+                <i class="fa-regular fa-clock text-ink-light text-xs absolute left-0 z-0"></i>
+                <input type="time" id="accOutTime" required onclick="try{this.showPicker()}catch(e){}" class="peer time-input-zen bg-transparent outline-none text-sm font-sans cursor-pointer text-ink w-full pl-5 relative z-10">
+                <span class="absolute left-5 text-[#BDB8AD] font-serif pointer-events-none peer-valid:hidden text-sm z-0">Check-out</span>
+              </div>
             </div>
           </div>
         </div>
 
-        <div class="flex items-center border-b border-[#DFDDD6] pb-1 mb-6 transition-all hover:border-ink-dark focus-within:border-ink-dark md:w-1/2">
+        <div class="relative flex items-center border-b border-[#DFDDD6] pb-1 mb-6 transition-all hover:border-ink-dark focus-within:border-ink-dark md:w-1/2">
           <i class="fa-regular fa-clock text-accent-red text-xs mr-3 opacity-80"></i>
           <input type="time" id="accEstInTime" required onclick="try{this.showPicker()}catch(e){}" class="peer time-input-zen bg-transparent outline-none text-sm font-sans text-ink cursor-pointer w-full">
           <span class="absolute left-6 text-[#BDB8AD] font-serif pointer-events-none peer-valid:hidden text-sm">預計入住時間 (決定日程排序)</span>
         </div>
 
-        <div class="flex flex-wrap md:flex-nowrap gap-6 mb-5">
+        <div class="flex flex-col md:flex-row gap-4 md:gap-6 mb-5">
            <div class="flex items-center flex-1 border-b border-[#DFDDD6] pb-1 transition-all hover:border-ink-dark focus-within:border-ink-dark">
               <i class="fa-solid fa-coins text-ink-light text-xs mr-3 opacity-70"></i>
               <input type="text" id="accPrice" placeholder="金額 (如: ¥12,000 現場付)" class="bg-transparent outline-none w-full font-sans text-sm">
@@ -433,10 +444,10 @@
         </button>
       </div>
 
-      <div id="ticketFormWrapper" class="bg-white border border-paper-dark p-5 md:p-6 shadow-[0_2px_10px_rgba(0,0,0,0.02)] mb-10 overflow-hidden">
+      <div id="ticketFormWrapper" class="bg-white border border-paper-dark p-4 md:p-6 shadow-[0_2px_10px_rgba(0,0,0,0.02)] mb-10 overflow-hidden">
         
         <div class="mb-5">
-          <select id="ticketType" class="input-zen font-serif text-sm w-36 flex-shrink-0">
+          <select id="ticketType" class="zen-select input-zen font-serif text-sm w-40 flex-shrink-0">
             <option value="✈️ 航班">✈️ 航班</option>
             <option value="🚆 鐵道">🚆 鐵道</option>
             <option value="🚌 巴士">🚌 巴士</option>
@@ -445,29 +456,34 @@
           </select>
         </div>
 
+        <!-- 手機版優化：出發與抵達日期時間兩欄對齊不遮版 -->
         <div class="bg-[#F6F5F0]/50 p-4 md:p-5 mb-6 border border-paper-dark flex flex-col md:flex-row gap-4 md:gap-6 rounded-sm">
-          <div class="flex flex-1 items-center gap-3 border-b md:border-b-0 md:border-r border-paper-dark pb-4 md:pb-0 md:pr-4">
-            <span class="text-xs text-ink-light tracking-widest w-8 font-serif">出發/開始</span>
-            <div class="relative flex items-center flex-[3]">
-              <i class="fa-regular fa-calendar text-ink-light text-xs absolute left-0 z-0"></i>
-              <input type="date" id="ticketDate" class="bg-transparent outline-none text-sm font-sans cursor-pointer text-ink w-full pl-5 relative z-10 min-w-[110px]">
-            </div>
-            <div class="relative flex items-center flex-[2]">
-              <i class="fa-regular fa-clock text-ink-light text-xs absolute left-0 z-0"></i>
-              <input type="time" id="ticketTime" required onclick="try{this.showPicker()}catch(e){}" class="peer time-input-zen bg-transparent outline-none text-sm font-sans cursor-pointer text-ink w-full pl-5 relative z-10 min-w-[95px]">
-              <span class="absolute left-5 text-[#BDB8AD] font-serif pointer-events-none peer-valid:hidden text-sm z-0">時間</span>
+          <div class="flex flex-col sm:flex-row flex-1 sm:items-center gap-2 sm:gap-3 border-b md:border-b-0 md:border-r border-paper-dark pb-4 md:pb-0 md:pr-4">
+            <span class="text-xs text-ink-light tracking-widest font-serif whitespace-nowrap">出發/開始</span>
+            <div class="grid grid-cols-2 sm:flex sm:flex-1 gap-3 w-full">
+              <div class="relative flex items-center sm:flex-[3]">
+                <i class="fa-regular fa-calendar text-ink-light text-xs absolute left-0 z-0"></i>
+                <input type="date" id="ticketDate" class="bg-transparent outline-none text-sm font-sans cursor-pointer text-ink w-full pl-5 relative z-10">
+              </div>
+              <div class="relative flex items-center sm:flex-[2]">
+                <i class="fa-regular fa-clock text-ink-light text-xs absolute left-0 z-0"></i>
+                <input type="time" id="ticketTime" required onclick="try{this.showPicker()}catch(e){}" class="peer time-input-zen bg-transparent outline-none text-sm font-sans cursor-pointer text-ink w-full pl-5 relative z-10">
+                <span class="absolute left-5 text-[#BDB8AD] font-serif pointer-events-none peer-valid:hidden text-sm z-0">時間</span>
+              </div>
             </div>
           </div>
-          <div class="flex flex-1 items-center gap-3">
-            <span class="text-xs text-ink-light tracking-widest w-8 font-serif">抵達/結束</span>
-            <div class="relative flex items-center flex-[3]">
-              <i class="fa-regular fa-calendar text-ink-light text-xs absolute left-0 z-0"></i>
-              <input type="date" id="ticketArrDate" class="bg-transparent outline-none text-sm font-sans cursor-pointer text-ink w-full pl-5 relative z-10 min-w-[110px]">
-            </div>
-            <div class="relative flex items-center flex-[2]">
-              <i class="fa-regular fa-clock text-ink-light text-xs absolute left-0 z-0"></i>
-              <input type="time" id="ticketArrTime" required onclick="try{this.showPicker()}catch(e){}" class="peer time-input-zen bg-transparent outline-none text-sm font-sans cursor-pointer text-ink w-full pl-5 relative z-10 min-w-[95px]">
-              <span class="absolute left-5 text-[#BDB8AD] font-serif pointer-events-none peer-valid:hidden text-sm z-0">時間</span>
+          <div class="flex flex-col sm:flex-row flex-1 sm:items-center gap-2 sm:gap-3">
+            <span class="text-xs text-ink-light tracking-widest font-serif whitespace-nowrap">抵達/結束</span>
+            <div class="grid grid-cols-2 sm:flex sm:flex-1 gap-3 w-full">
+              <div class="relative flex items-center sm:flex-[3]">
+                <i class="fa-regular fa-calendar text-ink-light text-xs absolute left-0 z-0"></i>
+                <input type="date" id="ticketArrDate" class="bg-transparent outline-none text-sm font-sans cursor-pointer text-ink w-full pl-5 relative z-10">
+              </div>
+              <div class="relative flex items-center sm:flex-[2]">
+                <i class="fa-regular fa-clock text-ink-light text-xs absolute left-0 z-0"></i>
+                <input type="time" id="ticketArrTime" required onclick="try{this.showPicker()}catch(e){}" class="peer time-input-zen bg-transparent outline-none text-sm font-sans cursor-pointer text-ink w-full pl-5 relative z-10">
+                <span class="absolute left-5 text-[#BDB8AD] font-serif pointer-events-none peer-valid:hidden text-sm z-0">時間</span>
+              </div>
             </div>
           </div>
         </div>
@@ -508,7 +524,7 @@
     <section id="shopping" class="tab-content hidden fade-in">
       <div class="flex items-baseline gap-4 mb-4 md:mb-6">
         <h2 class="text-2xl font-serif text-ink-dark tracking-wider">採買清單</h2>
-        <select id="shopCurrency" class="bg-transparent text-ink-light outline-none text-sm font-serif cursor-pointer border-b border-transparent hover:border-ink-light transition-all pb-0.5" onchange="saveData()"><option value="$">$ (台幣/美金)</option><option value="¥">¥ (日圓)</option><option value="₩">₩ (韓元)</option><option value="฿">฿ (泰銖)</option><option value="€">€ (歐元)</option><option value="£">£ (英鎊)</option></select>
+        <select id="shopCurrency" class="zen-select bg-transparent text-ink-light outline-none text-sm font-serif cursor-pointer border-b border-transparent hover:border-ink-light transition-all pb-0.5" onchange="saveData()"><option value="$">$ (台幣/美金)</option><option value="¥">¥ (日圓)</option><option value="₩">₩ (韓元)</option><option value="฿">฿ (泰銖)</option><option value="€">€ (歐元)</option><option value="£">£ (英鎊)</option></select>
       </div>
       <div id="shoppingTabs" class="flex overflow-x-auto whitespace-nowrap gap-5 md:gap-8 mb-8 text-[15px] font-serif pb-2 hide-scrollbar border-b border-paper-dark"></div>
       
@@ -546,7 +562,7 @@
       </div>
 
       <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
-        <select id="bgType" class="input-zen w-full font-serif text-sm md:col-span-2"><option value="食">食</option><option value="宿">宿</option><option value="行">行</option><option value="購">購</option><option value="他">他</option></select>
+        <select id="bgType" class="zen-select input-zen w-full font-serif text-sm md:col-span-2"><option value="食">食</option><option value="宿">宿</option><option value="行">行</option><option value="購">購</option><option value="他">他</option></select>
         <input type="text" id="bgDesc" placeholder="項目明細" class="input-zen w-full font-serif text-lg md:col-span-2">
         <input type="number" id="bgAmt" placeholder="金額" class="input-zen w-full font-sans text-sm md:col-span-2">
       </div>
@@ -670,6 +686,9 @@
         const { data: { session } } = await supabaseClient.auth.getSession();
         if (session?.user) {
           await handleAuth(session.user);
+        } else {
+          const loginBtn = document.getElementById('loginBtn');
+          if (loginBtn) loginBtn.classList.remove('hidden');
         }
       } catch (e) {
         console.error('Auth session error:', e);
@@ -719,6 +738,7 @@
           console.error('Fetch cloud data error:', err);
         }
       } else {
+        if (loginBtn) loginBtn.classList.remove('hidden');
         if (userMenu) userMenu.classList.add('hidden');
       }
 
