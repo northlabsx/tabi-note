@@ -235,22 +235,30 @@
     </div>
   </div>
 
-  <!-- 旅程檔案管理列（維持純本機免登入，手機版緊湊兩排對齊） -->
-  <div id="tripManagerBar" class="print-hidden max-w-5xl mx-auto px-4 md:px-6 pt-3.5 md:pt-4 pb-2">
-    <div class="flex flex-col sm:flex-row sm:items-center justify-between border-b border-paper-dark/60 pb-3 gap-2.5 sm:gap-3">
+ <!-- 旅程檔案管理列（全裝置單行極簡對齊・維持純本機免登入） -->
+  <div id="tripManagerBar" class="print-hidden max-w-5xl mx-auto px-4 md:px-6 pt-3 md:pt-4 pb-2">
+    <div class="flex items-center justify-between border-b border-paper-dark/60 pb-2.5 md:pb-3 gap-2">
       
-      <!-- 左側：手帳切換 -->
-      <div class="flex items-center gap-1.5 min-w-0">
+      <!-- 左側：手帳切換（全裝置隱藏「手帳檔：」文字，保留書籤圖示與下拉框） -->
+      <div class="flex items-center gap-2 min-w-0 flex-1 sm:flex-initial">
         <i class="fa-solid fa-book-bookmark text-xs text-ink-light flex-shrink-0"></i>
-        <span class="text-xs font-serif text-ink-light tracking-wider whitespace-nowrap">手帳檔：</span>
-        <select id="tripSelector" onchange="switchTrip(this.value)" class="zen-select bg-white/80 text-xs font-serif text-ink-dark border border-paper-dark px-2.5 py-1.5 outline-none cursor-pointer rounded-sm hover:border-ink-light transition-all flex-1 sm:flex-initial sm:min-w-[150px] sm:max-w-[240px] truncate"></select>
+        <select id="tripSelector" onchange="switchTrip(this.value)" class="zen-select bg-white/80 text-xs font-serif text-ink-dark border border-paper-dark px-2.5 py-1 outline-none cursor-pointer rounded-sm hover:border-ink-light transition-all w-full sm:w-auto sm:min-w-[160px] sm:max-w-[260px] truncate"></select>
       </div>
 
-      <!-- 中間：操作按鈕（手機版三格等寬並排） -->
-      <div class="grid grid-cols-3 sm:flex items-center gap-2 text-xs font-serif text-ink-light">
-        <button onclick="createNewTripDirect()" class="justify-center hover:text-ink-dark bg-white/60 sm:bg-transparent transition px-2.5 py-1.5 sm:py-1 border border-paper-dark hover:border-ink rounded-sm flex items-center gap-1 whitespace-nowrap"><i class="fa-solid fa-plus text-[10px]"></i> 新建旅程</button>
-        <button onclick="cloneCurrentTripDirect()" class="justify-center hover:text-ink-dark bg-white/60 sm:bg-transparent transition px-2.5 py-1.5 sm:py-1 border border-paper-dark hover:border-ink rounded-sm flex items-center gap-1 whitespace-nowrap"><i class="fa-regular fa-copy text-[10px]"></i> 複製</button>
-        <button onclick="openDeleteModal()" class="justify-center hover:text-accent-red bg-white/60 sm:bg-transparent transition px-2.5 py-1.5 sm:py-1 border border-paper-dark hover:border-accent-red rounded-sm flex items-center gap-1 whitespace-nowrap"><i class="fa-regular fa-trash-can text-[10px]"></i> 刪除</button>
+      <!-- 右側：操作按鈕（全裝置統一極簡短標籤：+ 新建 / 複製 / 刪除） -->
+      <div class="flex items-center gap-1.5 sm:gap-2 text-xs font-serif text-ink-light flex-shrink-0">
+        <button onclick="createNewTripDirect()" class="hover:text-ink-dark bg-white/60 sm:bg-transparent transition px-2.5 py-1 border border-paper-dark hover:border-ink rounded-sm flex items-center gap-1 whitespace-nowrap">
+          <i class="fa-solid fa-plus text-[10px]"></i>
+          <span>新建</span>
+        </button>
+        <button onclick="cloneCurrentTripDirect()" class="hover:text-ink-dark bg-white/60 sm:bg-transparent transition px-2.5 py-1 border border-paper-dark hover:border-ink rounded-sm flex items-center gap-1 whitespace-nowrap">
+          <i class="fa-regular fa-copy text-[10px]"></i>
+          <span>複製</span>
+        </button>
+        <button onclick="openDeleteModal()" class="hover:text-accent-red bg-white/60 sm:bg-transparent transition px-2.5 py-1 border border-paper-dark hover:border-accent-red rounded-sm flex items-center gap-1 whitespace-nowrap">
+          <i class="fa-regular fa-trash-can text-[10px]"></i>
+          <span>刪除</span>
+        </button>
       </div>
 
       <!-- 隱藏登入狀態區（維持原設定不主動顯示按鈕） -->
